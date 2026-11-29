@@ -95,3 +95,10 @@
 - Stabilized/updated widget tests for lazy lists, asynchronous shortage status saves, settings identity fields, and bounded UI animation pumps.
 - Added branch-specific CI push trigger to run analyze, tests, APK packaging, and prerelease publication on this work branch.
 - Latest verification remains pending; earlier run #99 had 256 passing tests and 8 widget failures, with corrections committed afterward.
+
+## 2026-11-29 — Build #124 investigation
+
+- Inspected the failing GitHub Actions job logs: analyze passed; 261 tests passed and 3 field-screen widget tests failed before APK packaging.
+- Root cause identified: UI-triggered SharedPreferences writes were not given the real async settling window already used by receivables widget tests.
+- Added the established runAsync/pump settling helper to shortage creation and shift start/sales/close/daily-close UI test flows (`570c423`).
+- CI verification of the correction remains pending; no successful APK is claimed.
