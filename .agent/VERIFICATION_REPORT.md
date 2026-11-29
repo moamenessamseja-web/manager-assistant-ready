@@ -141,3 +141,20 @@ ProGuard rules, re-writing Memory/Weekly Brief — all verified as already worki
 - Correction: reused that established test synchronization pattern in the failing field-screen flows. Commit `570c42386b648efd0f396732762e09c8469f99c2`.
 - The following documentation commits record the evidence and state: `7cfa897`, `4c70e6e`, `961bc1f`.
 - **Status: correction committed; CI verification pending.** This report does not claim that the three tests now pass, nor that an APK was produced. The next evidence must be a fresh run on the latest branch HEAD.
+
+## Build #129 — 2026-11-29 — VERIFIED; owner installed
+
+- Workflow: [GitHub Actions #129](https://github.com/moamenessamseja-web/manager-assistant-ready/actions/runs/46233890657).
+- Source commit: `289c04a7d1c4ed30a7d1dffe2c243188d19ccad0`.
+- Workflow conclusion: **success**.
+- Flutter static analysis: **passed**.
+- Automated offline tests: **264 passed**.
+- APK build: **passed**.
+- APK inspection: **passed**.
+- GitHub Release publication: **passed** — [build-129](https://github.com/moamenessamseja-web/manager-assistant-ready/releases/tag/build-129).
+- Package: `com.moamen.manager_assistant`.
+- Version: `1.3.1`; versionCode: `129`.
+- APK SHA-256: `b0b1bce6fc5b10b237ff2d07b8a3ab2db3a2768cac3cc473f1c4ae86c5255af8`.
+- Owner confirmed manual download and installation after CI publication.
+- This closes the Build #124 → #129 correction cycle. Build #124's three field-screen failures were followed by the test synchronization correction and a green complete CI run.
+- Device installation is owner-confirmed. No broader physical-device test matrix is implied by this confirmation.
