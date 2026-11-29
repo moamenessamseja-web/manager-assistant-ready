@@ -102,3 +102,10 @@
 - Root cause identified: UI-triggered SharedPreferences writes were not given the real async settling window already used by receivables widget tests.
 - Added the established runAsync/pump settling helper to shortage creation and shift start/sales/close/daily-close UI test flows (`570c423`).
 - CI verification of the correction remains pending; no successful APK is claimed.
+
+## 2026-11-29 — Build #129 delivered
+
+- Corrected field-screen widget-test synchronization in `test/field_screens_test.dart` using the established asynchronous storage-settling pattern.
+- Build #129 CI passed on commit `289c04a`: Flutter analyze passed, 264 tests passed, APK build and APK inspection passed, and release `build-129` was published.
+- Owner confirmed the APK was manually downloaded and installed.
+- Added `.agent/BRIEF.md` with the original field-driven brief and the owner's shift-closing correction, both verbatim.
