@@ -128,3 +128,16 @@ ProGuard rules, re-writing Memory/Weekly Brief — all verified as already worki
 - Checked out `8e8e509` and ran `flutter analyze` successfully.
 - Widget suite: 258 passed / 6 failed. The remaining failures exposed off-screen bottom-sheet save buttons in 360px widget tests, a popup-menu hit-test dependency, and an assertion matching explanatory offline copy rather than an API-key input.
 - Follow-up test commits now scroll save actions into view, verify shortage transitions through persisted model state (covered separately by shortage lifecycle tests), remove popup-route hit-testing from the edit-display test, and assert only the actual settings input count. These changes are not yet verified by CI.
+
+## Build #124 — 2026-11-29 — failure evidence and correction
+
+- Source commit: `abae13b91942351babedba7fae3fe3b281b655a1`; workflow run: [#124](https://github.com/moamenessamseja-web/manager-assistant-ready/actions/runs/46232501992).
+- Observed result: `flutter analyze` passed; 261 tests passed / 3 failed; APK build and publication were skipped.
+- Actual failures:
+  1. Shortage UI: expected row `بن — 5 كيلو` was absent at the assertion immediately after the save tap.
+  2. Shift UI: expected `شيفت مفتوح: صباحي` was absent after the start action.
+  3. Shift UI: start form remained mounted (two `ابدأ شيفت` texts) when the test expected it to be dismissed.
+- Diagnosis: the UI actions initiate SharedPreferences plugin writes. These widget tests did not wait for the plugin futures to complete. The repository already contains a working `settleStorage` pattern in `test/receivables_test.dart` using `tester.runAsync` and pumps.
+- Correction: reused that established test synchronization pattern in the failing field-screen flows. Commit `570c42386b648efd0f396732762e09c8469f99c2`.
+- The following documentation commits record the evidence and state: `7cfa897`, `4c70e6e`, `961bc1f`.
+- **Status: correction committed; CI verification pending.** This report does not claim that the three tests now pass, nor that an APK was produced. The next evidence must be a fresh run on the latest branch HEAD.
