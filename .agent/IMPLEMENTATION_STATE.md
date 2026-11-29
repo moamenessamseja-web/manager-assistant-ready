@@ -561,3 +561,13 @@ logo, internal design, start page + password login.
 
 ### Verification update
 - Run #106 on commit `8e8e509`: analyze passed; 258 tests passed, 6 failed. Failures were in field-screen widget interaction tests (save actions outside the 360px viewport, popup menu hit-testing) and a settings assertion that incorrectly matched descriptive offline copy. Follow-up fixes are committed after that run; latest CI is still required.
+
+## SESSION 7 — 2026-11-29 — Build #124 failure diagnosis and correction
+
+- Inspected GitHub Actions run #124 (source commit `abae13b91942351babedba7fae3fe3b281b655a1`): `flutter analyze` passed; widget suite reported 261 passed / 3 failed; APK steps were skipped.
+- Retrieved the actual job log. The shortage UI test failed because the newly saved row was asserted before the SharedPreferences-backed save future completed. Both shift UI tests similarly asserted screen state while the start-shift save was still pending; the second test consequently still saw the start form title/button.
+- Compared the failing tests with `test/receivables_test.dart`, which already defines the required `runAsync` + pump storage-settling pattern for UI-triggered plugin writes.
+- Applied that same bounded settling pattern in `test/field_screens_test.dart` after shortage creation, shift start, cash-sales save, shift close, and optional daily consolidation. This changes test synchronization, not production business logic.
+- Correction commit: `570c42386b648efd0f396732762e09c8469f99c2`.
+- Verification of the correction is **PENDING** until a fresh CI run on this exact commit completes. No APK/build success is claimed.
+- `main` remains untouched; no merge performed.
