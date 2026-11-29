@@ -36,6 +36,18 @@ Future<void> pumpTransitions(WidgetTester tester) async {
   await tester.pump();
 }
 
+/// SharedPreferences plugin futures need real async time inside widget tests.
+/// Keep the same runAsync/pump sequence used by the receivables UI tests.
+Future<void> settleStorage(WidgetTester tester) async {
+  for (var i = 0; i < 6; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 30)),
+    );
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   // Tap the owning control. FormSheet keeps its primary action pinned while
   // the fields scroll, so a focused text field cannot hide the save action.
@@ -95,6 +107,7 @@ void main() {
       await tapVisible(tester, find.widgetWithText(ActionChip, 'كيلو'));
       await tester.pump();
       await tapVisible(tester, find.text('حفظ'));
+      await settleStorage(tester);
       expect(find.text('بن — 5 كيلو'), findsOneWidget);
       expect(StorageService.shortages().single.quantityLabel, '5 كيلو');
       expect(tester.takeException(), isNull);
@@ -163,6 +176,7 @@ void main() {
       await pumpTransitions(tester);
       await tester.enterText(find.byType(TextField).at(1), '100');
       await tapVisible(tester, find.widgetWithText(FilledButton, 'ابدأ'));
+      await settleStorage(tester);
       expect(find.text('شيفت مفتوح: صباحي'), findsOneWidget);
       expect(StorageService.shifts().single.openingCash, 100);
 
@@ -170,12 +184,14 @@ void main() {
       await pumpTransitions(tester);
       await tester.enterText(find.byType(TextField).first, '500');
       await tapVisible(tester, find.text('حفظ'));
+      await settleStorage(tester);
       expect(StorageService.shifts().single.cashSales, 500);
 
       await tapVisible(tester, find.text('إقفال الشيفت'));
       await pumpTransitions(tester);
       await tester.enterText(find.byType(TextField).first, '600');
       await tapVisible(tester, find.text('اقفل الشيفت'));
+      await settleStorage(tester);
       final s = StorageService.shifts().single;
       expect(s.isClosed, isTrue);
       expect(s.snapshot!.cashSales, 500);
@@ -183,6 +199,7 @@ void main() {
 
       expect(find.text('إقفال اليوم (اختياري)'), findsOneWidget);
       await tapVisible(tester, find.text('إقفال اليوم (اختياري)'));
+      await settleStorage(tester);
       await pumpTransitions(tester);
       expect(StorageService.dailyClosings().single.totals.cashSales, 500);
       expect(StorageService.shifts().single.isClosed, isTrue); // الشيفت الأصلي لسه موجود
@@ -200,6 +217,7 @@ void main() {
       await tapVisible(tester, find.text('ابدأ شيفت'));
       await pumpTransitions(tester);
       await tapVisible(tester, find.text('ابدأ'));
+      await settleStorage(tester);
       expect(find.text('ابدأ شيفت'), findsNothing);
       expect(find.textContaining('شيفت مفتوح:'), findsOneWidget);
     });
