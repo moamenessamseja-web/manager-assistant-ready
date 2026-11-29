@@ -104,3 +104,14 @@ written into any file in this repo, only used directly against the GitHub API/gi
 - Applied that helper pattern to the failing shortage and shift UI flows in commit `570c423`.
 - Do not treat this correction as verified until a new CI run for `570c423` is green. If any test still fails, inspect its actual log and distinguish product defects from test synchronization before changing code.
 - Keep the branch isolated; do not merge to `main`.
+
+## SESSION 8 UPDATE — 2026-11-29 — Build #129 delivered
+
+- Owner confirmed Build #129 succeeded and manually downloaded/installed the APK.
+- CI run #129: [46233890657](https://github.com/moamenessamseja-web/manager-assistant-ready/actions/runs/46233890657), commit `289c04a7d1c4ed30a7d1dffe2c243188d19ccad0`, all workflow steps successful.
+- Verified CI: Flutter analyze passed; 264 tests passed; APK build and inspection passed; release published.
+- Release: https://github.com/moamenessamseja-web/manager-assistant-ready/releases/tag/build-129
+- Artifact metadata: `com.moamen.manager_assistant`, version `1.3.1`, versionCode `129`; SHA-256 `b0b1bce6fc5b10b237ff2d07b8a3ab2db3a2768cac3cc473f1c4ae86c5255af8`.
+- Read `.agent/BRIEF.md` before future implementation. It preserves the original owner prompt and the later correction to independent shift closing plus optional daily consolidation, verbatim.
+- Owner plans to provide UX observations for a future `DECISIONS.md` in another conversation. Do not pre-create or infer its contents.
+- Keep the feature branch isolated; no merge to `main` without approval.
