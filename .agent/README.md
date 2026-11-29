@@ -1,14 +1,14 @@
-# .agent/ — start here (every session, human or AI)
+# Project Agent Documentation
 
-All working documents live in this folder. **Read in this order, update them after every green build:**
+Read these files before making implementation changes:
 
-1. `Implementation_Plan_and_Development_Instructions.md` — the owner's standing brief (the target). Source of truth for *what to build and in what order*.
-2. `IMPLEMENTATION_STATE.md` — operational checkpoint: verified baseline, latest build, blockers. Newest "Session" section wins over older text.
-3. `HANDOFF.md` — short pointer to the current branch/build to test and the rules not to break.
-4. `implementation.md` — inventory of what exists in code now, each item with an honest status.
-5. `CHANGELOG.md` — what was actually changed (completed work only).
-6. `mission_2026-10-16.md` — the earlier 12-phase mission (Phases B–F done on branch `phase-b/from-32df13f`; see state file).
-7. `ARCHITECTURE_AUDIT.md`, `VERIFICATION_REPORT.md` — older audits (historical).
+- [BRIEF.md](BRIEF.md) — owner's standing product brief and latest dated priority correction, preserved verbatim.
+- [IMPLEMENTATION_STATE.md](IMPLEMENTATION_STATE.md) — current implementation state, session history, and known gaps.
+- [HANDOFF.md](HANDOFF.md) — execution constraints and handoff notes.
+- [implementation.md](implementation.md) — feature inventory, implementation notes, and verification history.
+- [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md) — evidence-based CI and test results.
+- [CHANGELOG.md](CHANGELOG.md) — dated change history.
 
-Rules: never claim a device test that was not run · baseline = Build 82 `fea404f` (owner-confirmed) · no merge to `main`, package-id,
-signing or Play change without the owner's explicit say-so · secrets never in the repo.
+Do not create `DECISIONS.md` until the owner provides the UX observations and asks for it in the planned follow-up conversation.
+
+Latest owner-confirmed delivery: Build #129, manually installed by the owner. See `VERIFICATION_REPORT.md`.
