@@ -110,3 +110,15 @@ The branch audit confirmed SharedPreferences as the persistence layer and found 
 New implementation: daily-closing detail now exposes an expandable full `TotalsView` for every shift, not only a single net-cash line. UI tests were updated to cover the individual shift breakdown and to avoid flaky lazy-list/animation timing assumptions.
 
 Verification must be read from the CI run against the latest branch HEAD. Run #99 is not green (analyze passed; 256 tests passed, 8 failed). Run #100 targeted an earlier commit than the final follow-up changes. Do not report a verified APK until a fresh run on the final HEAD passes.
+
+## Field-driven branch — final CI and owner installation (2026-11-29)
+
+The Build #124 field-screen widget failures were investigated from the actual Actions logs. The tests were updated to wait for SharedPreferences-backed UI writes using the established `runAsync` + pump synchronization pattern (`570c423`).
+
+Final verification: GitHub Actions [run #129](https://github.com/moamenessamseja-web/manager-assistant-ready/actions/runs/46233890657), source commit `289c04a`, succeeded end-to-end: Flutter analyze, **264 automated tests**, APK build, APK inspection, and release publication. The owner confirmed manual download and installation.
+
+Release: https://github.com/moamenessamseja-web/manager-assistant-ready/releases/tag/build-129  
+Package: `com.moamen.manager_assistant` · version `1.3.1` · versionCode `129`  
+SHA-256: `b0b1bce6fc5b10b237ff2d07b8a3ab2db3a2768cac3cc473f1c4ae86c5255af8`
+
+The verbatim owner brief and the later shift-closing correction are preserved in `.agent/BRIEF.md`. Prior pending statements above are historical snapshots; this section records the final verified result for this branch state.
