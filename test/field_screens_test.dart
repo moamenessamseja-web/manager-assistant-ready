@@ -46,21 +46,33 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
     ),
   );
   final target = controls.evaluate().isNotEmpty ? controls.first : finder;
+
+  // Dismiss the software keyboard before scrolling/tapping sheet controls.
+  // A focused TextField can otherwise keep the lower chips/actions clipped
+  // by the viewInsets while the modal sheet is animating.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump();
+
   final scrollables =
       find.ancestor(of: target, matching: find.byType(Scrollable));
   await tester.ensureVisible(target);
-  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 100));
+
   if (target.hitTestable().evaluate().isEmpty && scrollables.evaluate().isNotEmpty) {
+    // Use the nearest scrollable ancestor so nested/page scroll views do not
+    // consume the gesture instead of the form's own field viewport.
     await tester.dragUntilVisible(
       target,
       scrollables.first,
       const Offset(0, -240),
     );
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
   }
+
   expect(target.hitTestable(), findsOneWidget,
       reason: 'Control must be visible before tapping: $finder');
   await tester.tap(target);
+  await tester.pump();
   await pumpTransitions(tester);
 }
 
