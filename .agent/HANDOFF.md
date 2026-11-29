@@ -96,3 +96,11 @@ written into any file in this repo, only used directly against the GitHub API/gi
 - Widget tests were corrected for lazy lists, current settings fields, async persistence, and non-settling animations.
 - CI run #99 analyzed successfully but had 8 widget failures (256 passed); fixes were committed afterward. Run #100 checked out an earlier branch commit than the latest test changes. A fresh run against the latest branch head is required before claiming verification or delivering an APK.
 - Do not merge into `main` without explicit owner approval.
+
+## SESSION 7 UPDATE — 2026-11-29 — Build #124
+
+- Inspected run #124 and its job log, not just the summary. Analyze passed; 261 tests passed and 3 failed; APK was skipped.
+- The three failures were premature UI assertions against writes performed through SharedPreferences in widget tests. The same repository already documents and uses a `tester.runAsync` + pump settling helper in `test/receivables_test.dart`.
+- Applied that helper pattern to the failing shortage and shift UI flows in commit `570c423`.
+- Do not treat this correction as verified until a new CI run for `570c423` is green. If any test still fails, inspect its actual log and distinguish product defects from test synchronization before changing code.
+- Keep the branch isolated; do not merge to `main`.
