@@ -571,3 +571,16 @@ logo, internal design, start page + password login.
 - Correction commit: `570c42386b648efd0f396732762e09c8469f99c2`.
 - Verification of the correction is **PENDING** until a fresh CI run on this exact commit completes. No APK/build success is claimed.
 - `main` remains untouched; no merge performed.
+
+## SESSION 8 — 2026-11-29 — Build #129 owner-confirmed delivery
+
+- The owner confirmed Build #129 succeeded and the APK was manually downloaded and installed.
+- GitHub Actions run #129: [46233890657](https://github.com/moamenessamseja-web/manager-assistant-ready/actions/runs/46233890657), conclusion `success`, built from commit `289c04a7d1c4ed30a7d1dffe2c243188d19ccad0`.
+- CI evidence: Flutter analyze passed; **264 tests passed**; APK build, APK inspection, and GitHub Release publication all passed.
+- Artifact: [build-129 release](https://github.com/moamenessamseja-web/manager-assistant-ready/releases/tag/build-129).
+- Package: `com.moamen.manager_assistant`; version `1.3.1`; versionCode `129`.
+- APK SHA-256: `b0b1bce6fc5b10b237ff2d07b8a3ab2db3a2768cac3cc473f1c4ae86c5255af8`.
+- Owner separately confirmed manual installation. This is now the latest owner-confirmed installed build for this branch.
+- Added `.agent/BRIEF.md` containing the owner's original field-driven implementation request verbatim and the dated shift-closing correction verbatim.
+- The owner stated that `DECISIONS.md` will be addressed in a separate future conversation. Do not create it in this session.
+- No merge to `main` was performed.
