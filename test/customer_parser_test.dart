@@ -37,6 +37,20 @@ void main() {
       expect(r.confident, isTrue);
     });
 
+    test('«ضيف على حساب جمال ١٠٠ جنيه» يسجلها على حساب العميل', () {
+      final r = p('ضيف على حساب جمال ١٠٠ جنيه');
+      expect(r.intent, 'customer_charge');
+      expect(r.f['person'], 'جمال');
+      expect(r.f['amount'], 100.0);
+    });
+
+    test('«جمال أخذ ١٥٠ جنيه» يسجلها كبيع آجل', () {
+      final r = p('جمال أخذ ١٥٠ جنيه');
+      expect(r.intent, 'customer_charge');
+      expect(r.f['person'], 'جمال');
+      expect(r.f['amount'], 150.0);
+    });
+
     test('«سجل طلبات على محمد بخمسمية جنيه» (كلمات أعداد)', () {
       final r = p('سجل طلبات على محمد بخمسمية جنيه');
       expect(r.intent, 'customer_charge');
