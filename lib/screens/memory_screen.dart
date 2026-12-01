@@ -312,6 +312,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
     }
 
     for (final e in employees) {
+      final attendanceByDay = {for (final entry in e.attendanceLog) entry.day: entry};
       for (final adv in (e.advances as List<dynamic>)) {
         activities.add(_Activity(
           icon: Icons.payments,
@@ -328,8 +329,10 @@ class _MemoryScreenState extends State<MemoryScreen> {
           icon: Icons.login,
           iconColor: AppColors.success,
           title: 'حضور ${e.name}',
-          subtitle: day,
-          date: DateTime.tryParse(day) ?? DateTime.now(),
+          subtitle: attendanceByDay[day]?.checkIn == null
+              ? day
+              : 'دخول ${arabicDateTime(attendanceByDay[day]!.checkIn!)}',
+          date: attendanceByDay[day]?.checkIn ?? DateTime.tryParse(day) ?? DateTime.now(),
           badge: 'حضور',
           badgeKind: BadgeKind.success,
         ));

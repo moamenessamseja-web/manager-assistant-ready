@@ -595,7 +595,8 @@ Future<T?> showAppBottomSheet<T>({
           ],
         ),
         ),
-      );
+      ),
+    );
     },
   );
 }

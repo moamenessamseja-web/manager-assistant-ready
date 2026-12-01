@@ -14,7 +14,6 @@ import 'ask_assistant.dart';
 import 'memory_lists.dart';
 import 'staff_screen.dart';
 import 'suppliers_screen.dart';
-import 'receivables_screen.dart';
 import 'shortages_screen.dart';
 
 /// اليوم — Premium Operational Dashboard
@@ -155,7 +154,7 @@ class _S extends State<TodayScreen> {
                     const SizedBox(height: AppSpace.x1),
                     // Status pills row
                     if (activeEmployees.isNotEmpty ||
-                        activeSuppliers.isNotEmpty)
+                        activeSuppliers.isNotEmpty || customersOwed > 0)
                       Wrap(
                         spacing: AppSpace.x2,
                         runSpacing: AppSpace.x1,
