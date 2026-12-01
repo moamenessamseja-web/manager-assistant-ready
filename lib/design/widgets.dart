@@ -542,8 +542,17 @@ Future<T?> showAppBottomSheet<T>({
     isDismissible: isDismissible,
     enableDrag: enableDrag,
     backgroundColor: Colors.transparent,
-    builder: (context) => Container(
-      decoration: BoxDecoration(
+    builder: (context) {
+      final media = MediaQuery.of(context);
+      final keyboardInset = media.viewInsets.bottom;
+      final availableHeight = media.size.height - keyboardInset;
+      return AnimatedPadding(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        padding: EdgeInsets.only(bottom: keyboardInset),
+        child: Container(
+          constraints: BoxConstraints(maxHeight: availableHeight * 0.9),
+          decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(AppRadius.xl),
@@ -585,7 +594,8 @@ Future<T?> showAppBottomSheet<T>({
             Flexible(child: body),
           ],
         ),
-      ),
-    ),
+        ),
+      );
+    },
   );
 }

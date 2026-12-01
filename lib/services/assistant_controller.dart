@@ -990,10 +990,14 @@ class AssistantController {
         _resolveEmployee(d['person'] ?? '', d['person_id'] as String?);
     if (!resolved.ok) return resolved.message!;
     final e = resolved.value!;
-    final day = DateTime.now().toIso8601String().substring(0, 10);
-    if (!e.attendance.contains(day)) e.attendance.add(day);
+    final now = DateTime.now();
+    final entry = e.markAttendance(now);
     await StorageService.saveEmployee(e);
-    return '✅ تم تسجيل حضور ${e.name} اليوم.';
+    final time = entry.checkIn == null
+        ? ''
+        : ' الساعة ' + entry.checkIn!.hour.toString().padLeft(2, '0') + ':' +
+            entry.checkIn!.minute.toString().padLeft(2, '0');
+    return '✅ تم تسجيل حضور ${e.name} اليوم$time.';
   }
 
   // ---------------- Suppliers ----------------

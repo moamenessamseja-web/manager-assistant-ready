@@ -8,6 +8,7 @@ import '../design/format.dart';
 import 'staff_screen.dart';
 import 'suppliers_screen.dart';
 import 'memory_lists.dart';
+import 'receivables_screen.dart';
 
 /// الدفتر — مركز معلومات العمل الحي.
 /// لما مفيش بحث: ملخص تشغيلي + خط زمني للنشاط الأخير.
@@ -77,6 +78,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
     final suppliers = StorageService.suppliers();
     final reminders = StorageService.reminders();
     final commitments = StorageService.commitments();
+    final customers = StorageService.customers();
 
     final activeEmps = employees.where((e) => !e.archived).toList();
     final activeSupps = suppliers.where((s) => !s.archived).toList();
@@ -93,7 +95,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
     final totalSuppliersDue =
         activeSupps.fold(0.0, (s, sup) => s + sup.balanceDue);
 
-    final activities = _buildActivityTimeline(employees, suppliers, reminders);
+    final activities = _buildActivityTimeline(employees, suppliers, reminders, customers);
 
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.x4),
@@ -187,9 +189,12 @@ class _MemoryScreenState extends State<MemoryScreen> {
         StorageService.suppliers().where((s) => s.name.contains(_query)).toList();
     final employees =
         StorageService.employees().where((e) => e.name.contains(_query)).toList();
+    final customers = StorageService.customers()
+        .where((c) => c.name.contains(_query))
+        .toList();
 
-    final hasResults =
-        commitments.isNotEmpty || suppliers.isNotEmpty || employees.isNotEmpty;
+    final hasResults = commitments.isNotEmpty ||
+        suppliers.isNotEmpty || employees.isNotEmpty || customers.isNotEmpty;
 
     if (!hasResults) {
       return Center(
@@ -203,6 +208,25 @@ class _MemoryScreenState extends State<MemoryScreen> {
 
     return ListView(
       children: [
+        if (customers.isNotEmpty) ...[
+          AppSectionHeader(
+            title: 'العملاء / المستحقات (${customers.length})',
+            trailing: TextButton(
+              onPressed: () => _navigateTo(context, const ReceivablesScreen()),
+              child: const Text('عرض الكل'),
+            ),
+          ),
+          ...customers.map((c) => ListTile(
+                leading: const Icon(Icons.person_outline, color: AppColors.success),
+                title: Text(c.name),
+                subtitle: Text(c.balanceDue > 0.005
+                    ? 'لينا عنده: ${c.balanceDue.toStringAsFixed(0)} ج'
+                    : c.balanceDue < -0.005
+                        ? 'له عندنا: ${(-c.balanceDue).toStringAsFixed(0)} ج'
+                        : 'حسابه متسوّي'),
+                onTap: () => _navigateTo(context, const ReceivablesScreen()),
+              )),
+        ],
         if (employees.isNotEmpty) ...[
           AppSectionHeader(
             title: 'العاملين (${employees.length})',
@@ -265,10 +289,13 @@ class _MemoryScreenState extends State<MemoryScreen> {
     List<dynamic> employees,
     List<dynamic> suppliers,
     List<dynamic> reminders,
+    List<dynamic> customers,
   ) {
     final activities = <_Activity>[];
+    final commitments = StorageService.commitments();
+    final commitmentIds = commitments.map((c) => c.id).toSet();
 
-    for (final c in StorageService.commitments()) {
+    for (final c in commitments) {
       activities.add(_Activity(
         icon:
             c.status == 'done' ? Icons.check_circle : Icons.schedule,
@@ -323,7 +350,10 @@ class _MemoryScreenState extends State<MemoryScreen> {
       }
     }
 
-    for (final r in reminders) {
+    // التذكير المرتبط بالتزام ممثل بالفعل في السجل؛ لا نعرض نفس الحدث مرتين.
+    for (final r in reminders.where((r) =>
+        !(r.relatedEntityType == 'commitment' &&
+            commitmentIds.contains(r.relatedEntityId)))) {
       activities.add(_Activity(
         icon:
             r.enabled ? Icons.notifications_active : Icons.notifications_off,
@@ -335,6 +365,32 @@ class _MemoryScreenState extends State<MemoryScreen> {
         badge: r.status,
         badgeKind: BadgeKind.info,
       ));
+    }
+
+    // حركات العملاء جزء من الدفتر مثل السلف والدفعات والتوريدات.
+    for (final customer in customers) {
+      for (final sale in customer.sales) {
+        activities.add(_Activity(
+          icon: Icons.shopping_cart_outlined,
+          iconColor: AppColors.warning,
+          title: 'بيع آجل على ${customer.name}',
+          subtitle: '${sale.item.isEmpty ? 'مبيعات آجلة' : sale.item} — ${sale.total.toStringAsFixed(0)} ج',
+          date: sale.date,
+          badge: sale.opening || sale.item == 'رصيد سابق' ? 'رصيد سابق' : 'مستحقات',
+          badgeKind: BadgeKind.warning,
+        ));
+      }
+      for (final payment in customer.payments) {
+        activities.add(_Activity(
+          icon: Icons.payments_outlined,
+          iconColor: AppColors.success,
+          title: 'تحصيل من ${customer.name}',
+          subtitle: '${payment.amount.toStringAsFixed(0)} ج',
+          date: payment.date,
+          badge: payment.opening ? 'رصيد افتتاحي' : 'تحصيل',
+          badgeKind: BadgeKind.success,
+        ));
+      }
     }
 
     activities.sort((a, b) => b.date.compareTo(a.date));

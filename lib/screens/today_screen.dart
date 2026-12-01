@@ -14,6 +14,8 @@ import 'ask_assistant.dart';
 import 'memory_lists.dart';
 import 'staff_screen.dart';
 import 'suppliers_screen.dart';
+import 'receivables_screen.dart';
+import 'shortages_screen.dart';
 
 /// اليوم — Premium Operational Dashboard
 /// يجيب أسئلة التشغيل الأربعة فورًا:
@@ -74,9 +76,11 @@ class _S extends State<TodayScreen> {
         StorageService.suppliers().where((s) => !s.archived).toList();
     final suppliersDue =
         activeSuppliers.fold<double>(0, (sum, s) => sum + s.balanceDue);
-    final customersOverdue = overdue
-        .where((c) => c.type == 'debt_to_collect')
-        .fold<double>(0, (sum, c) => sum + (c.amount ?? 0));
+    final customersOwed = StorageService.customers()
+        .fold<double>(0, (sum, customer) =>
+            sum + (customer.balanceDue > 0 ? customer.balanceDue : 0));
+    final shortagesCount =
+        StorageService.shortages().where((item) => item.isOutstanding).length;
 
     // Date formatting
     final dayNames = [
@@ -167,15 +171,13 @@ class _S extends State<TodayScreen> {
                             ),
                           if (suppliersDue > 0)
                             AppBadge(
-                              label:
-                                  '${suppliersDue.toStringAsFixed(0)} ج مستحق',
+                              label: 'علينا للموردين ${suppliersDue.toStringAsFixed(0)} ج',
                               kind: BadgeKind.accent,
                             ),
-                          if (customersOverdue > 0)
+                          if (customersOwed > 0)
                             AppBadge(
-                              label:
-                                  '${customersOverdue.toStringAsFixed(0)} ج متأخرة',
-                              kind: BadgeKind.danger,
+                              label: 'لينا عند العملاء ${customersOwed.toStringAsFixed(0)} ج',
+                              kind: BadgeKind.success,
                             ),
                           if (overdue.isNotEmpty)
                             AppBadge(
@@ -262,7 +264,7 @@ class _S extends State<TodayScreen> {
                   children: [
                     Expanded(
                       child: _MiniMetric(
-                        label: 'مستحق للموردين',
+                        label: 'علينا للموردين',
                         onTap: () => _open(context, const SuppliersScreen()),
                         value: '${suppliersDue.toStringAsFixed(0)} ج',
                         icon: Icons.local_shipping_outlined,
@@ -274,11 +276,13 @@ class _S extends State<TodayScreen> {
                     const SizedBox(width: AppSpace.x3),
                     Expanded(
                       child: _MiniMetric(
-                        label: 'التزامات قادمة',
-                        onTap: () => _open(context, const CommitmentsListScreen()),
-                        value: '${upcoming.length}',
-                        icon: Icons.event_outlined,
-                        color: AppColors.info,
+                        label: 'النواقص',
+                        onTap: () => _open(context, const ShortagesScreen()),
+                        value: '$shortagesCount',
+                        icon: Icons.shopping_basket_outlined,
+                        color: shortagesCount > 0
+                            ? AppColors.warning
+                            : AppColors.success,
                       ),
                     ),
                   ],
