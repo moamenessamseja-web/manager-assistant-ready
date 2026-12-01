@@ -158,3 +158,14 @@ ProGuard rules, re-writing Memory/Weekly Brief — all verified as already worki
 - Owner confirmed manual download and installation after CI publication.
 - This closes the Build #124 → #129 correction cycle. Build #124's three field-screen failures were followed by the test synchronization correction and a green complete CI run.
 - Device installation is owner-confirmed. No broader physical-device test matrix is implied by this confirmation.
+
+
+## 2026-12-01 — Owner manual installation and backup/restore acceptance
+
+- Source HEAD: `15a13ccbff75ce668b8d74cf938099888f049fff` (`feature/field-driven-v2-implementation`).
+- Owner manually downloaded and successfully installed the APK.
+- **Install-over-existing result:** not successful. The owner had to uninstall the previous app before installing the new APK. Root cause has not been established; no signing/version/package diagnosis is claimed.
+- **Backup/restore result:** owner exported application data to JSON before uninstalling, then installed the new APK and successfully restored from that JSON file.
+- Acceptance scope: one owner-operated clean installation and one JSON restore using the owner's export. This is not evidence that in-place upgrades work or that every backup generation/device is covered.
+- Follow-up required before the next release: compare old/new package ID, versionCode/versionName, and signing certificate SHA-256; verify stable release signing and monotonically increasing versionCode.
+- This manual acceptance supplements, but does not replace, automated CI/analyze/test/APK checks. Do not claim a new CI result from this device report.

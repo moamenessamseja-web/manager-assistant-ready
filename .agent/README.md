@@ -11,4 +11,4 @@ Read these files before making implementation changes:
 
 Do not create `DECISIONS.md` until the owner provides the UX observations and asks for it in the planned follow-up conversation.
 
-Latest owner-confirmed delivery: Build #129, manually installed by the owner. See `VERIFICATION_REPORT.md`.
+Latest owner-confirmed delivery: commit `15a13ccb` on `feature/field-driven-v2-implementation`; owner manually installed the APK after removing the previous app version and successfully restored the exported JSON backup. See `VERIFICATION_REPORT.md`.

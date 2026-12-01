@@ -66,3 +66,12 @@
 - Daily closing detail was improved to expand each shift into its full financial totals breakdown.
 - Existing design caveat retained for follow-up: `ShiftTotals` records the financial categories present in the current data model; this is not a full accounting/profit engine. Reports must continue labeling net cash movement as cash movement, not profit.
 - Latest CI status is pending; run #99 had 8 widget failures after analyze passed, and run #100 predates the last test fixes. See `VERIFICATION_REPORT.md`.
+
+
+## 2026-12-01 — Android update-path observation
+
+- Owner-confirmed clean installation of the latest APK succeeded after uninstalling the previous app.
+- Installing the new APK over the previous installation did not succeed. The exact cause is not known and has not been diagnosed.
+- JSON export before uninstall and JSON restore after installation both succeeded in the owner's test.
+- Release engineering follow-up: inspect application ID, versionCode/versionName, and signing-certificate SHA-256 across the previous and new APKs. Keep the signing identity stable and versionCode increasing. Do not infer the cause from the install failure alone.
+- Data persistence remains SharedPreferences/JSON-based; the successful restore is a demonstrated recovery path, not proof that Android in-place package updates are compatible.

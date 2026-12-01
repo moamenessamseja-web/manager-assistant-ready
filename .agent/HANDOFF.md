@@ -115,3 +115,14 @@ written into any file in this repo, only used directly against the GitHub API/gi
 - Read `.agent/BRIEF.md` before future implementation. It preserves the original owner prompt and the later correction to independent shift closing plus optional daily consolidation, verbatim.
 - Owner plans to provide UX observations for a future `DECISIONS.md` in another conversation. Do not pre-create or infer its contents.
 - Keep the feature branch isolated; no merge to `main` without approval.
+
+
+## SESSION 8 UPDATE — 2026-12-01 — Owner installation and restore confirmation
+
+- Owner reports that the APK was manually downloaded and installed successfully.
+- Important installation constraint: Android refused to install it over the previous app installation; uninstalling the previous app first was required. The reason is **unknown** and must be investigated before claiming seamless in-place upgrades. Do not guess whether the cause was signing, versionCode, package identity, or installer behavior.
+- Owner exported the existing application data to JSON before uninstalling. After installing the new APK, the owner used the app's restore flow and confirmed that restoration from the JSON file succeeded.
+- Treat this as a successful manual clean-install + JSON-restore acceptance path. It does not establish that in-place upgrade works, nor does it replace broader device regression testing.
+- Latest source HEAD accepted by the owner: `15a13ccbff75ce668b8d74cf938099888f049fff` on `feature/field-driven-v2-implementation`.
+- Owner explicitly authorized synchronizing the implementation branch and the updated `.agent/` documentation to `main`. The branch comparison showed 63 commits ahead and 0 behind; integration can be a fast-forward.
+- Next technical follow-up: diagnose why the APK cannot be installed over the prior installation. Preserve the package identity and signing continuity; inspect the old/new APK package name, versionCode/versionName, and signing certificate before the next release. Never ask the owner to uninstall again as a routine update path without first protecting/exporting data.

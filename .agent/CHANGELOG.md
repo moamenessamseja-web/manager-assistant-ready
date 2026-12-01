@@ -109,3 +109,13 @@
 - Build #129 CI passed on commit `289c04a`: Flutter analyze passed, 264 tests passed, APK build and APK inspection passed, and release `build-129` was published.
 - Owner confirmed the APK was manually downloaded and installed.
 - Added `.agent/BRIEF.md` with the original field-driven brief and the owner's shift-closing correction, both verbatim.
+
+
+## 2026-12-01 — Owner device acceptance and documentation sync
+
+- Owner confirmed the APK built from the latest implementation branch was downloaded manually and installed successfully.
+- The new APK did **not** install over the previous app installation. The owner had to uninstall the previous version first. The exact cause (package/version/signing/update-path mismatch) has not been diagnosed; do not claim in-place upgrade compatibility.
+- Before uninstalling, the owner exported application data to JSON. After installing the new APK, the owner restored that JSON backup successfully.
+- This is owner-confirmed manual device acceptance and backup/restore success for this installation path. It is not a full device test matrix and does not prove all backup formats or all older app versions.
+- Latest implementation branch HEAD at documentation sync: `15a13ccbff75ce668b8d74cf938099888f049fff`.
+- The owner explicitly authorized publishing the implementation branch and updated `.agent/` documentation to `main`; main was an ancestor of the implementation branch (63 commits ahead, 0 behind), so the integration is a fast-forward with no history rewrite.

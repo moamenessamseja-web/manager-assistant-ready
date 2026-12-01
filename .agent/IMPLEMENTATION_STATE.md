@@ -584,3 +584,30 @@ logo, internal design, start page + password login.
 - Added `.agent/BRIEF.md` containing the owner's original field-driven implementation request verbatim and the dated shift-closing correction verbatim.
 - The owner stated that `DECISIONS.md` will be addressed in a separate future conversation. Do not create it in this session.
 - No merge to `main` was performed.
+
+
+## 2026-12-01 — Owner-confirmed device installation and JSON restore
+
+### Confirmed by the owner
+- The latest APK was downloaded manually and installed successfully.
+- Installation over the previous app failed; the previous app had to be uninstalled first.
+- The owner exported data to a JSON backup before uninstalling.
+- After installing the new APK, the owner restored data from that JSON file successfully.
+
+### Evidence boundary
+- The successful path is: export JSON → uninstall previous app → install new APK → restore JSON.
+- In-place installation/update over the previous APK is **not verified** and currently appears not to work in the owner's environment.
+- The reason for the install conflict is unknown. Do not attribute it to signing, versionCode, package ID, or Android installer policy without comparing the old and new APK metadata.
+- Successful restore is owner-confirmed for the exported JSON used in this test. Do not generalize this to every historical backup or device.
+
+### Required follow-up
+1. Compare old and new APK application IDs/package names.
+2. Compare versionCode and versionName.
+3. Compare signing certificate SHA-256 fingerprints.
+4. Confirm the release pipeline uses a stable signing key and monotonically increasing versionCode.
+5. Add a documented update-path check before the next owner release; preserve JSON export as the recovery path until in-place upgrade is verified.
+
+### Repository synchronization
+- Owner authorized updating `.agent/` and publishing the implementation branch to `main`.
+- At sync time, `main` was the merge base and the implementation branch was 63 commits ahead / 0 behind. No force-push or history rewrite is required.
+- Implementation source HEAD: `15a13ccbff75ce668b8d74cf938099888f049fff`.
