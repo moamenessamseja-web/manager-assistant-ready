@@ -1,5 +1,5 @@
 # Session 9 — 2026-12-04 (branch feature/ui-statements-corrections)
-- Added account statements (supplier/customer), documented amount edit + void for supplier purchases/payments and customer sales/payments, AppNetCard, contrast fixes, label renames, tests. CI run result: pending at time of writing (see next entry).
+- Added account statements (supplier/customer), documented amount edit + void for supplier purchases/payments and customer sales/payments, AppNetCard, contrast fixes, label renames, tests. CI: run #141 (efb4635) RED — analyzer warning `unnecessary_non_null_assertion` in void_dialog.dart (`v!`); fixed in 2fc661e. Run #142 (2fc661e) GREEN: analyze + tests + APK. Release `build-142`, SHA-256 8be98d58…1318, versionCode 142. Not device-tested.
 
 # Session 5 — 2026-11-21 (branch feature/customer-receivables-commercial)
 - قرار المالك: إلغاء موضوع المفاتيح. البناء بقى APK عادي بيتنشر كـRelease للتنزيل اليدوي. أوامر خصم/مكافأة الموظفين بقت بتتنفّذ فعلًا (كانت بتتفهم بس ومبتتنفذش). build #97 = `cb39da8`.

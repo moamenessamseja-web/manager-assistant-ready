@@ -1,6 +1,6 @@
 # SESSION 9 — 2026-12-04 — UI polish, account statements, documented corrections
 
-> Branch: `feature/ui-statements-corrections` from `main` @ `e07f42d`. Not merged. CI result: see CHANGELOG (written after the run).
+> Branch: `feature/ui-statements-corrections` from `main` @ `e07f42d`. Not merged. CI: #142 green at 2fc661e (analyze+tests+build), release `build-142`; #141 red (one analyzer warning, fixed). Device-tested: NO.
 
 ## Changed (verification level: read the code + local bracket/YAML sanity; CI result recorded separately)
 - Account statements: `lib/services/statement_service.dart` (pure) + `lib/screens/statement_screen.dart` (period, preview, share/copy). Buttons in supplier and customer detail screens. Sharing = Android share sheet (user picks WhatsApp); direct-to-number NOT implemented (needs url_launcher + manifest queries).
