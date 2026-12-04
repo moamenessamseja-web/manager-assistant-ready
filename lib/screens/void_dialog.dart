@@ -145,7 +145,7 @@ Future<({double amount, String reason})?> askAmountCorrection(
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('تراجع')),
             TextButton(
-              onPressed: ok ? () => Navigator.pop(ctx, (amount: v!, reason: reason)) : null,
+              onPressed: ok ? () => Navigator.pop(ctx, (amount: v, reason: reason)) : null,
               child: const Text('حفظ التعديل'),
             ),
           ],
