@@ -11,4 +11,4 @@ Read these files before making implementation changes:
 
 Do not create `DECISIONS.md` until the owner provides the UX observations and asks for it in the planned follow-up conversation.
 
-Latest owner-confirmed delivery: commit `15a13ccb` on `feature/field-driven-v2-implementation`; owner manually installed the APK after removing the previous app version and successfully restored the exported JSON backup. See `VERIFICATION_REPORT.md`.
+Latest successful build: commit `2fc661e` = CI run #142 = release `build-142` on branch `feature/ui-statements-corrections` (package `com.moamen.manager_assistant`, versionCode 142; APK SHA-256 `8be98d58...1318`). The owner manually downloaded this APK on 2026-12-04 and reported it succeeded (scope of his testing not specified). Commits after `2fc661e` on this branch are docs-only. Not merged into `main`. Start with [HANDOFF.md](HANDOFF.md).

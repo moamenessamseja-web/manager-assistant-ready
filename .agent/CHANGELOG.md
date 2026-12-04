@@ -1,3 +1,6 @@
+# Session 10 — 2026-12-04 (branch feature/ui-statements-corrections) — docs only
+- No app code changed. Recorded that the last CI-green commit is `2fc661e` (run #142, release `build-142`) and that the owner manually downloaded this APK and reported success. Updated `.agent/` handoff files and README pointer. No CI build was triggered by this session.
+
 # Session 9 — 2026-12-04 (branch feature/ui-statements-corrections)
 - Added account statements (supplier/customer), documented amount edit + void for supplier purchases/payments and customer sales/payments, AppNetCard, contrast fixes, label renames, tests. CI: run #141 (efb4635) RED — analyzer warning `unnecessary_non_null_assertion` in void_dialog.dart (`v!`); fixed in 2fc661e. Run #142 (2fc661e) GREEN: analyze + tests + APK. Release `build-142`, SHA-256 8be98d58…1318, versionCode 142. Not device-tested.
 

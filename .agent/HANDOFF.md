@@ -1,3 +1,10 @@
+# Handoff — SESSION 10 (2026-12-04) — read this block first
+- **Trust / test: `build-142` = commit `2fc661e` (run #142, CI green)** on branch `feature/ui-statements-corrections`. The owner manually downloaded this APK and reported it succeeded (scope of what he tried not specified). Later commits on the branch are docs-only.
+- **Distrust:** run #141 / `efb4635` (red). Anything not marked CI-green in CHANGELOG.
+- **Do not:** merge into `main` without the owner's explicit approval; push to `main` to trigger CI (use workflow_dispatch on the branch).
+- **Open:** AppNetCard on brief/today/receivables; widget tests for StatementScreen + edit dialog; install-over-update failure undiagnosed; employee amount edit absent; direct WhatsApp-to-number not implemented. Full list: top of IMPLEMENTATION_STATE.md.
+- The token in the project file `cloud` should be rotated by the owner.
+
 # Handoff — SESSION 9 (2026-12-04)
 - Work branch `feature/ui-statements-corrections` (from `main` e07f42d). Do not merge without owner approval. Test `build-142` (commit 2fc661e, green) — the newest green build of this branch; keep a JSON backup before installing (in-place update unverified).
 - New: statements (supplier/customer) via share sheet, edit/void with reason for supplier & customer amounts, AppNetCard, contrast fixes, renamed labels. Details: top of IMPLEMENTATION_STATE.md.

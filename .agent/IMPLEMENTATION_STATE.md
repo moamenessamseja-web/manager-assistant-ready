@@ -1,3 +1,36 @@
+# SESSION 10 — 2026-12-04 — owner acceptance of build-142 (docs-only session; no code changed)
+
+> Branch: `feature/ui-statements-corrections` (not merged into `main`). Baseline for this session: HEAD `8cc1de0` (docs) on top of code commit `2fc661e`.
+
+## Last successful (anchor)
+- **Last CI-green code commit: `2fc661e`** = run #142 (workflow_dispatch) = release `build-142` (package `com.moamen.manager_assistant`, version 1.3.1, versionCode 142, APK SHA-256 `8be98d58...1318`). Verified this session via Actions API (run #142 success, head_sha 2fc661e) and the release record (`target_commitish` = 2fc661e).
+- Run #141 (`efb4635`) is the red one (analyzer warning `unnecessary_non_null_assertion`), fixed by 2fc661e. Do not use.
+- Commits after `2fc661e` on this branch are docs-only (no CI trigger, no app code).
+
+## Owner acceptance (owner statement, 2026-12-04)
+- The owner reported that he manually downloaded the APK from this branch (`build-142`) and it succeeded. The owner did not list which screens/flows he exercised; treat this as **owner-reported success of the install/run of build-142**, not as a per-feature device verification. Per-feature device checks (statements share sheet, amount edit/void with reason, AppNetCard, renamed labels) remain **not individually confirmed**.
+- This session did not install or run anything itself.
+
+## What this session changed
+- Docs only: `.agent/CHANGELOG.md`, `HANDOFF.md`, `IMPLEMENTATION_STATE.md`, `implementation.md`, `README.md`. No app code, no workflow changes.
+
+## Verified how
+- Level 3 (CI green) for 2fc661e: Actions API run #142 conclusion=success; release `build-142` notes say analyze + tests passed in that run. Level 5 (owner device): owner-reported, scope as stated above.
+
+## NOT verified / open (carried forward verbatim from Session 9)
+- AppNetCard not yet applied to brief/today/receivables headline numbers; no on-device visual check recorded in detail; no widget test for StatementScreen or the edit dialog.
+- Employee records have void only (no amount edit).
+- Install-over-update failure (2026-12-01) still undiagnosed: compare package id/versionCode/signing cert of old vs new APK. (The owner's report above does not say whether build-142 was installed over an old version or after uninstall.)
+- Direct-to-number WhatsApp sending not implemented (share sheet only).
+- Merge of this branch into `main` has NOT happened and needs the owner's explicit approval.
+- The token in the project file `cloud` was used this session; owner should rotate it.
+
+## Next steps (priority order)
+1. Owner: confirm which features of build-142 were checked on the device, and report anything wrong.
+2. Apply AppNetCard to brief/today/receivables headline numbers; add widget tests for StatementScreen and the edit dialog.
+3. Diagnose the install-over-update failure by comparing the old and new APK identity.
+4. Merge to `main` only after the owner's explicit approval.
+
 # SESSION 9 — 2026-12-04 — UI polish, account statements, documented corrections
 
 > Branch: `feature/ui-statements-corrections` from `main` @ `e07f42d`. Not merged. CI: #142 green at 2fc661e (analyze+tests+build), release `build-142`; #141 red (one analyzer warning, fixed). Device-tested: NO.
