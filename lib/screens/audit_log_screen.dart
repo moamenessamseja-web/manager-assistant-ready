@@ -5,12 +5,19 @@ import '../design/widgets.dart';
 import '../services/app_state.dart';
 import '../services/storage_service.dart';
 
-/// سجل التصحيحات: كل حركة اتلغت (مع سببها ووقتها). الحركة الأصلية محفوظة
-/// كاملة هنا — الرصيد بيتحسب من الحركات الفعالة بس.
+/// سجل التصحيحات: كل حركة اتلغت أو اتعدّلت (مع سببها ووقتها). الحركة الأصلية
+/// محفوظة كاملة هنا (وفي التعديل: قبل ← بعد) — الرصيد بيتحسب من الحركات الفعالة بس.
 class AuditLogScreen extends StatelessWidget {
   const AuditLogScreen({super.key});
 
   static const _owner = {'employee': 'موظف', 'supplier': 'مورد', 'customer': 'عميل'};
+
+  /// نوع التصحيح بالكلمات (مش بالأيقونة بس).
+  static String _kind(String action) => switch (action) {
+        'edit' => 'تعديل',
+        'delete_account' => 'حذف حساب',
+        _ => 'إلغاء',
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +31,7 @@ class AuditLogScreen extends StatelessWidget {
               ? const AppEmptyState(
                   icon: Icons.history,
                   title: 'مفيش تصحيحات',
-                  subtitle: 'أي حركة تتلغي هتظهر هنا مع السبب.',
+                  subtitle: 'أي حركة تتعدّل أو تتلغي هتظهر هنا مع السبب.',
                 )
               : ListView(
                   padding: const EdgeInsets.all(AppSpace.x4),
@@ -32,8 +39,10 @@ class AuditLogScreen extends StatelessWidget {
                     for (final a in list)
                       Card(
                         child: ListTile(
-                          leading: const Icon(Icons.undo, color: AppColors.warning),
-                          title: Text('${_owner[a.ownerType] ?? ''} ${a.ownerName}: ${a.summary}'),
+                          leading: Icon(a.isEdit ? Icons.edit_note : Icons.undo,
+                              color: AppColors.warning),
+                          title: Text(
+                              '${_kind(a.action)} — ${_owner[a.ownerType] ?? ''} ${a.ownerName}: ${a.summary}'),
                           subtitle: Text('السبب: ${a.reason}\n${arabicDateTime(a.at)}'),
                           isThreeLine: true,
                         ),

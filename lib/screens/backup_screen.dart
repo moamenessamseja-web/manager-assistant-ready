@@ -91,7 +91,7 @@ class _BackupScreenState extends State<BackupScreen> {
     final c = d.summary.counts;
     return 'تاريخ النسخة: ${arabicDateTime(d.createdAt)}\n'
         'موظفين: ${c['employees']} · موردين: ${c['suppliers']} · عملاء: ${c['customers']}\n'
-        'التزامات: ${c['commitments']} · تذكيرات: ${c['reminders']} · شيفتات: ${c['shifts']}\n'
+        'اللي عليك: ${c['commitments']} · تذكيرات: ${c['reminders']} · شيفتات: ${c['shifts']}\n'
         'إقفالات يومية: ${c['daily_closings']} · نواقص: ${c['shortages']} · تصحيحات: ${c['audit_log']}\n'
         'مستحقات العملاء: ${money(d.summary.receivables)} · المستحق للموردين: ${money(d.summary.suppliersDue)}';
   }
@@ -186,9 +186,9 @@ class _BackupScreenState extends State<BackupScreen> {
           if (_busy) const Padding(padding: EdgeInsets.all(AppSpace.x3), child: LinearProgressIndicator()),
           const SizedBox(height: AppSpace.x4),
           Text(
-            'بتتحفظ: الموظفين والحضور والسلف، الموردين، العملاء والمستحقات، الالتزامات والتذكيرات، الشيفتات '
+            'بتتحفظ: الموظفين والحضور والسلف، الموردين، العملاء والحسابات، اللي عليك والتذكيرات، الشيفتات '
             'والإقفالات، النواقص، سجل التصحيحات، اسم الكافيه وشعاره، وصور الموظفين، والإعدادات.\n'
-            'مش بتتحفظ: سجل المحادثة.\n'
+            'مش بتتحفظ: سجل «كلم المساعد».\n'
             'الاسترجاع بيستبدل كل البيانات الحالية (مش بيدمج). ابعت الملف لنفسك على واتساب أو إيميل أو خزّنه في مكان آمن.',
             style: AppText.caption,
           ),

@@ -101,7 +101,7 @@ class _S extends State<StaffScreen> {
                     label: 'مستحق للمرتبات',
                     value: '${totalDue.toStringAsFixed(0)} ج',
                     icon: Icons.payments_outlined,
-                    color: totalDue > 0 ? AppColors.accent : AppColors.success,
+                    color: totalDue > 0 ? AppColors.accentStrong : AppColors.success,
                   ),
                 ),
               ],
@@ -602,7 +602,7 @@ class _EmployeeCard extends StatelessWidget {
                   value: '${employee.remainingSalary.toStringAsFixed(0)} ج',
                   label: 'متبقي',
                   color: employee.remainingSalary > 0
-                      ? AppColors.accent
+                      ? AppColors.accentStrong
                       : AppColors.success,
                 ),
               ],

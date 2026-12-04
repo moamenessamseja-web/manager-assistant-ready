@@ -24,6 +24,10 @@ class AuditEntry {
   /// الحركة الأصلية كما كانت (JSON).
   final Map<String, dynamic> original;
 
+  /// في التعديل ('edit') فقط: الحركة بعد التصحيح (JSON). الأصل في [original]
+  /// بيفضل زي ما هو، فالأثر الكامل محفوظ (قبل ← بعد).
+  final Map<String, dynamic>? correctedTo;
+
   const AuditEntry({
     required this.id,
     required this.at,
@@ -37,7 +41,10 @@ class AuditEntry {
     this.amount,
     required this.reason,
     required this.original,
+    this.correctedTo,
   });
+
+  bool get isEdit => action == 'edit';
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -52,6 +59,7 @@ class AuditEntry {
         'amount': amount,
         'reason': reason,
         'original': original,
+        if (correctedTo != null) 'correctedTo': correctedTo,
       };
 
   factory AuditEntry.fromJson(Map<String, dynamic> j) => AuditEntry(
@@ -67,5 +75,8 @@ class AuditEntry {
         amount: (j['amount'] as num?)?.toDouble(),
         reason: (j['reason'] ?? '') as String,
         original: Map<String, dynamic>.from(j['original'] as Map),
+        correctedTo: j['correctedTo'] is Map
+            ? Map<String, dynamic>.from(j['correctedTo'] as Map)
+            : null,
       );
 }

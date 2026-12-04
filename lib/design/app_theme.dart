@@ -257,7 +257,7 @@ class AppTheme {
           fontFamily: fontFamily,
           fontSize: 14,
           fontWeight: FontWeight.w400,
-          color: AppColors.textDisabled,
+          color: AppColors.textHint,
           letterSpacing: 0,
         ),
         labelStyle: const TextStyle(

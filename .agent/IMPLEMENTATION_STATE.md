@@ -1,3 +1,21 @@
+# SESSION 9 — 2026-12-04 — UI polish, account statements, documented corrections
+
+> Branch: `feature/ui-statements-corrections` from `main` @ `e07f42d`. Not merged. CI result: see CHANGELOG (written after the run).
+
+## Changed (verification level: read the code + local bracket/YAML sanity; CI result recorded separately)
+- Account statements: `lib/services/statement_service.dart` (pure) + `lib/screens/statement_screen.dart` (period, preview, share/copy). Buttons in supplier and customer detail screens. Sharing = Android share sheet (user picks WhatsApp); direct-to-number NOT implemented (needs url_launcher + manifest queries).
+- Corrections: `AuditEntry.correctedTo` (optional, backward compatible); `editAmountWithAudit` (reason required, old+new kept in audit log); edit/void for supplier purchases+payments (report screens, ⋮ menu) and customer sales/payments. Supplier purchases previously had NO correction path.
+- Supplier details re-reads storage after returning from a report (avoids saving a stale copy over a correction).
+- Design: gold `accent` used as text (1.85:1) -> `accentStrong` (5.4:1) in 18 places; `textHint` 4.7:1 for hints/nav labels; nav label 10->12pt; new `AppNetCard` (title+value+words+icon; not color-only) used for supplier balance, customer balance, statement closing balance.
+- Renames (UI only; parser keywords untouched): المحادثة->كلم المساعد, المستحقات->الحسابات, التزامات->اللي عليك, نظرة عامة->الخلاصة, ماذا عليك اليوم؟->إيه اللي عليك النهارده؟ (الدفتر already done).
+- Tests: `test/statement_and_edit_test.dart`; updated `customer_chat_test`, `phase_c_test` for renamed labels.
+
+## NOT done / open
+- AppNetCard not yet applied to brief/today/receivables headline numbers; no on-device visual check; no widget test for StatementScreen or the edit dialog.
+- Employee records have void only (no amount edit).
+- Install-over-update failure (2026-12-01) still undiagnosed: compare package id/versionCode/signing cert of old vs new APK.
+- Token used this session was supplied in the project file `cloud`; owner should rotate it.
+
 # SESSION 5 — 2026-11-21 (commercial readiness: customer receivables, production identity, signing)
 
 > Branch: `feature/customer-receivables-commercial`, created from the owner-confirmed baseline

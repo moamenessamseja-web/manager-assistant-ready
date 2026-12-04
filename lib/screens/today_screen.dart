@@ -148,7 +148,7 @@ class _S extends State<TodayScreen> {
                     const SizedBox(height: AppSpace.x1),
                     // Greeting
                     Text(
-                      'ماذا عليك اليوم؟',
+                      'إيه اللي عليك النهارده؟',
                       style: AppText.h1.copyWith(fontSize: 22),
                     ),
                     const SizedBox(height: AppSpace.x1),
@@ -228,7 +228,7 @@ class _S extends State<TodayScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'نظرة عامة',
+                  'الخلاصة',
                   style: AppText.titleMedium
                       .copyWith(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
@@ -237,7 +237,7 @@ class _S extends State<TodayScreen> {
                   children: [
                     Expanded(
                       child: _MiniMetric(
-                        label: 'التزامات اليوم',
+                        label: 'اللي عليك النهارده',
                         onTap: () => _open(context, const CommitmentsListScreen()),
                         value: '${dueToday.length}',
                         icon: Icons.today,
@@ -268,7 +268,7 @@ class _S extends State<TodayScreen> {
                         value: '${suppliersDue.toStringAsFixed(0)} ج',
                         icon: Icons.local_shipping_outlined,
                         color: suppliersDue > 0
-                            ? AppColors.accent
+                            ? AppColors.accentStrong
                             : AppColors.success,
                       ),
                     ),
@@ -314,7 +314,7 @@ class _S extends State<TodayScreen> {
                   const SizedBox(width: AppSpace.x2),
                   Expanded(
                     child: Text(
-                      'التزامات اليوم',
+                      'اللي عليك النهارده',
                       style: AppText.titleMedium.copyWith(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -500,7 +500,7 @@ class _S extends State<TodayScreen> {
                   ),
                   const SizedBox(height: AppSpace.x4),
                   Text(
-                    'لا توجد التزامات',
+                    'مفيش حاجة عليك النهارده',
                     style: AppText.titleMedium,
                   ),
                   const SizedBox(height: AppSpace.x2),

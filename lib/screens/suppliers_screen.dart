@@ -70,7 +70,7 @@ class _S extends State<SuppliersScreen> {
                     label: 'مستحق للموردين',
                     value: '${totalDue.toStringAsFixed(0)} ج',
                     icon: Icons.local_shipping_outlined,
-                    color: totalDue > 0 ? AppColors.accent : AppColors.success,
+                    color: totalDue > 0 ? AppColors.accentStrong : AppColors.success,
                   ),
                 ),
                 const SizedBox(width: AppSpace.x3),
@@ -142,7 +142,7 @@ class _S extends State<SuppliersScreen> {
                           style: AppText.titleMedium.copyWith(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: totalDue > 0 ? AppColors.accent : AppColors.success,
+                            color: totalDue > 0 ? AppColors.accentStrong : AppColors.success,
                           ),
                         ),
                       ],
@@ -560,7 +560,7 @@ class _SupplierCard extends StatelessWidget {
                     label: 'المستحق',
                     value: '${supplier.balanceDue.toStringAsFixed(0)} ج',
                     color: supplier.balanceDue > 0
-                        ? AppColors.accent
+                        ? AppColors.accentStrong
                         : AppColors.success,
                   ),
                 ),

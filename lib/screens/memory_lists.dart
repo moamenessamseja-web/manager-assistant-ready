@@ -74,11 +74,11 @@ class CommitmentsListScreen extends StatelessWidget {
         return a.dueDate.compareTo(b.dueDate);
       });
     return Scaffold(
-      appBar: AppBar(title: const Text('الالتزامات')),
+      appBar: AppBar(title: const Text('اللي عليك')),
       body: items.isEmpty
           ? const AppEmptyState(
               icon: Icons.schedule,
-              title: 'لا توجد التزامات بعد',
+              title: 'مفيش حاجة عليك لسه',
               subtitle: 'مثال من الشات: «جمال هيجيب بكرة الساعة ٥ العصر ٥ كراتين لبن»',
             )
           : ListView(

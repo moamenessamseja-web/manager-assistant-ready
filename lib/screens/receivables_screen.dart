@@ -73,10 +73,10 @@ class _ReceivablesScreenState extends State<ReceivablesScreen> {
               children: [
                 Expanded(
                   child: _Tile(
-                    label: 'إجمالي المستحقات',
+                    label: 'إجمالي الحسابات (اللي لنا برّه)',
                     value: money(totalReceivables(all)),
                     icon: Icons.account_balance_wallet_outlined,
-                    color: debtors > 0 ? AppColors.accent : AppColors.success,
+                    color: debtors > 0 ? AppColors.accentStrong : AppColors.success,
                   ),
                 ),
                 const SizedBox(width: AppSpace.x3),

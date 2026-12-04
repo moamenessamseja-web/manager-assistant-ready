@@ -122,3 +122,14 @@ Package: `com.moamen.manager_assistant` · version `1.3.1` · versionCode `129`
 SHA-256: `b0b1bce6fc5b10b237ff2d07b8a3ab2db3a2768cac3cc473f1c4ae86c5255af8`
 
 The verbatim owner brief and the later shift-closing correction are preserved in `.agent/BRIEF.md`. Prior pending statements above are historical snapshots; this section records the final verified result for this branch state.
+
+
+## Session 9 additions (2026-12-04)
+| Item | Status |
+|---|---|
+| Supplier/customer account statement + share | Implemented, not yet verified |
+| Edit amount with reason (supplier purchase/payment, customer sale/payment) | Implemented, not yet verified |
+| Void supplier purchase/payment with reason | Implemented, not yet verified |
+| Contrast fixes + AppNetCard (supplier, customer, statement) | Implemented, not yet verified |
+| AppNetCard on brief/today/receivables | Not started |
+| Direct WhatsApp-to-number send | Deferred by product decision (needs owner decision) |

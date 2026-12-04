@@ -1,3 +1,8 @@
+# Handoff — SESSION 9 (2026-12-04)
+- Work branch `feature/ui-statements-corrections` (from `main` e07f42d). Do not merge without owner approval. Test the APK of the newest GREEN build of this branch only; keep a JSON backup before installing (in-place update unverified).
+- New: statements (supplier/customer) via share sheet, edit/void with reason for supplier & customer amounts, AppNetCard, contrast fixes, renamed labels. Details: top of IMPLEMENTATION_STATE.md.
+- Distrust: anything not marked CI-green in CHANGELOG; nothing here is device-tested.
+
 # Handoff — SESSION 5 (2026-11-21) — read this block first
 
 - Work branch: `feature/customer-receivables-commercial` (from `d2a17ef` = Build #93). **Do not merge to `main`

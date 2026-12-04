@@ -358,7 +358,7 @@ class TotalsView extends StatelessWidget {
       ],
       const Divider(),
       Text('أرصدة (مش كاش)', style: AppText.caption),
-      _line('بيع آجل للعملاء (زوّد المستحقات)', t.creditSales),
+      _line('بيع آجل للعملاء (زوّد الحسابات)', t.creditSales),
       _line('توريد بالأجل (زوّد المستحق للموردين)', t.supplierPurchases),
     ]);
   }

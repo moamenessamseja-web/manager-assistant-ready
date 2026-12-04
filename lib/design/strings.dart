@@ -19,9 +19,9 @@ class L {
   static const Map<String, String> _ar = {
     'app_title': 'مساعد الإدارة',
     'nav_today': 'القائمة',
-    'nav_chat': 'المحادثة',
+    'nav_chat': 'كلم المساعد',
     'nav_memory': 'الدفتر',
-    'nav_receivables': 'المستحقات',
+    'nav_receivables': 'الحسابات',
     'nav_staff': 'الموظفين',
     'nav_suppliers': 'الموردين',
     'sec_rules': 'القواعد والتنبيهات',

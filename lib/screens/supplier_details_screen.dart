@@ -8,6 +8,8 @@ import '../design/app_theme.dart';
 import '../design/widgets.dart';
 import '../design/format.dart';
 import 'supplier_records.dart';
+import 'statement_screen.dart';
+import '../services/statement_service.dart';
 
 /// تفاصيل المورد — Premium Supplier Detail Screen
 class SupplierDetailsScreen extends StatefulWidget {
@@ -59,11 +61,32 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
   }
 
   /// فتح تقرير تفصيلي حقيقي لأحد أرقام المورد (To Accio §2).
-  void _openReport(SupplierReportKind kind) {
-    Navigator.push(
+  Future<void> _openReport(SupplierReportKind kind) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
           builder: (_) => SupplierReportScreen(supplier: s, kind: kind)),
+    );
+    // التقرير ممكن يكون عدّل/ألغى حركات في التخزين: نقرأ النسخة الحالية عشان
+    // أي حفظ بعد كده ما يرجّعش بيانات قديمة.
+    if (!mounted) return;
+    for (final x in StorageService.suppliers()) {
+      if (x.id == s.id) {
+        setState(() => s = x);
+        break;
+      }
+    }
+  }
+
+  void _openStatement() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => StatementScreen(
+          title: 'كشف حساب — ${s.name}',
+          build: (from, to) => StatementService.forSupplier(s, from: from, to: to),
+        ),
+      ),
     );
   }
 
@@ -171,57 +194,23 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpace.x3),
-                // Balance due highlight
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(AppSpace.x4),
-                  decoration: BoxDecoration(
-                    color: s.balanceDue > 0
-                        ? AppColors.accentTint
-                        : AppColors.successTint,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(
-                      color: s.balanceDue > 0
-                          ? AppColors.accent.withValues(alpha: 0.3)
-                          : AppColors.success.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        s.balanceDue > 0
-                            ? Icons.account_balance_wallet_outlined
-                            : Icons.check_circle_outline,
-                        color: s.balanceDue > 0
-                            ? AppColors.accent
-                            : AppColors.success,
-                      ),
-                      const SizedBox(width: AppSpace.x3),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              s.balanceDue > 0
-                                  ? 'المستحق عليك الآن'
-                                  : 'لا يوجد مستحقات',
-                              style: AppText.caption,
-                            ),
-                            Text(
-                              '${s.balanceDue.toStringAsFixed(0)} ج',
-                              style: AppText.titleMedium.copyWith(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
-                                color: s.balanceDue > 0
-                                    ? AppColors.accent
-                                    : AppColors.success,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                // الصافي: أهم رقم في الشاشة — عنوان + قيمة + وصف بالكلمات (مش باللون بس)
+                AppNetCard(
+                  title: 'الرصيد المتبقي للمورد',
+                  value: money(s.balanceDue.abs()),
+                  description: s.balanceDue > 0.005
+                      ? 'ده اللي علينا نسدده للمورد'
+                      : (s.balanceDue < -0.005
+                          ? 'دفعنا زيادة — رصيد لنا عند المورد'
+                          : 'الحساب مسدّد — مفيش مستحقات'),
+                  icon: s.balanceDue > 0.005
+                      ? Icons.arrow_circle_up_outlined
+                      : (s.balanceDue < -0.005
+                          ? Icons.arrow_circle_down_outlined
+                          : Icons.check_circle_outline),
+                  color: s.balanceDue > 0.005
+                      ? AppColors.danger
+                      : (s.balanceDue < -0.005 ? AppColors.primary : AppColors.success),
                 ),
               ],
             ),
@@ -280,10 +269,16 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
                   onPressed: () => _openReport(SupplierReportKind.balance),
                   icon: const Icon(Icons.account_balance_wallet_outlined,
                       size: AppIconSize.md),
-                  label: const Text('تقرير المستحقات'),
+                  label: const Text('تقرير الحسابات'),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: AppSpace.x2),
+          OutlinedButton.icon(
+            onPressed: _openStatement,
+            icon: const Icon(Icons.description_outlined, size: AppIconSize.md),
+            label: const Text('كشف حساب للمشاركة (واتساب)'),
           ),
 
           const SizedBox(height: AppSpace.x4),
@@ -492,12 +487,12 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline, color: AppColors.accent),
+                  const Icon(Icons.info_outline, color: AppColors.accentStrong),
                   const SizedBox(width: AppSpace.x2),
                   Expanded(
                     child: Text(
                       'المستحق للمورد: ${s.balanceDue.toStringAsFixed(0)} ج',
-                      style: AppText.body.copyWith(color: AppColors.accent),
+                      style: AppText.body.copyWith(color: AppColors.accentStrong),
                     ),
                   ),
                 ],

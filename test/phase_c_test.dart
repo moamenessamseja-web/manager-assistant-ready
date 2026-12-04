@@ -67,7 +67,7 @@ void main() {
       expect(StorageService.reminders(), isEmpty);
     });
 
-    testWidgets('كارت «التزامات» يفتح قائمة الالتزامات ويحافظ على السجلات',
+    testWidgets('كارت «اللي عليك» يفتح قائمة الالتزامات ويحافظ على السجلات',
         (tester) async {
       // داخل testWidgets لازم الكتابة في التخزين تتم في المنطقة الحقيقية (runAsync)
       // وإلا الاستمرارات تفضل معلّقة في FakeAsync بلا pump.
@@ -81,7 +81,7 @@ void main() {
           )));
       await tester.pumpWidget(const MaterialApp(home: MemoryScreen()));
       await tester.pump();
-      await tester.tap(find.text('التزامات'));
+      await tester.tap(find.text('اللي عليك'));
       await tester.pumpAndSettle();
       expect(find.byType(CommitmentsListScreen), findsOneWidget);
       expect(find.text('جمال'), findsOneWidget);

@@ -269,7 +269,7 @@ void main() {
 
   testWidgets('شاشة التعليمات فيها قسم العملاء والمستحقات', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: InstructionsScreen()));
-    expect(find.text('العملاء والمستحقات (البيع الآجل)'), findsOneWidget);
+    expect(find.text('العملاء والحسابات (البيع الآجل)'), findsOneWidget);
   });
 
   group('موظفين — خصم ومكافأة', () {

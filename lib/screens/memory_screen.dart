@@ -136,7 +136,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
             Expanded(
               child: _MiniStatCard(
                 icon: Icons.schedule,
-                label: 'التزامات',
+                label: 'اللي عليك',
                 value: '${pendingCommitments.length}',
                 sub: 'قائمة',
                 color: AppColors.warning,
@@ -210,7 +210,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
       children: [
         if (customers.isNotEmpty) ...[
           AppSectionHeader(
-            title: 'العملاء / المستحقات (${customers.length})',
+            title: 'العملاء / الحسابات (${customers.length})',
             trailing: TextButton(
               onPressed: () => _navigateTo(context, const ReceivablesScreen()),
               child: const Text('عرض الكل'),
@@ -266,7 +266,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
               )),
         ],
         if (commitments.isNotEmpty) ...[
-          AppSectionHeader(title: 'الالتزامات (${commitments.length})'),
+          AppSectionHeader(title: 'اللي عليك (${commitments.length})'),
           ...commitments.map((c) => ListTile(
                 leading: Icon(
                   c.status == 'done' ? Icons.check_circle : Icons.schedule,

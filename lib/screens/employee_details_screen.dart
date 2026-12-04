@@ -624,7 +624,7 @@ class _S extends State<EmployeeDetailsScreen> {
                 AppColors.danger),
             const SizedBox(width: AppSpace.x3),
             _finTile('المكافآت', money(e.totalBonuses), Icons.card_giftcard_outlined,
-                AppColors.accent),
+                AppColors.accentStrong),
           ]),
           const SizedBox(height: AppSpace.x3),
           Container(
@@ -685,7 +685,7 @@ class _S extends State<EmployeeDetailsScreen> {
         const SizedBox(height: AppSpace.x3),
         Row(children: [
           _act(Icons.remove_circle_outline, 'خصم', AppColors.danger, _addDeduction),
-          _act(Icons.card_giftcard_outlined, 'مكافأة', AppColors.accent, _addBonus),
+          _act(Icons.card_giftcard_outlined, 'مكافأة', AppColors.accentStrong, _addBonus),
           _act(Icons.sticky_note_2_outlined, 'ملاحظة', AppColors.info, _addNote),
           _act(Icons.edit_outlined, 'تعديل', AppColors.primary, _editDialog),
         ]),
@@ -774,7 +774,7 @@ class _S extends State<EmployeeDetailsScreen> {
       'advance' => (Icons.account_balance_wallet_outlined, AppColors.warning),
       'payment' => (Icons.payments_outlined, AppColors.success),
       'deduction' => (Icons.remove_circle_outline, AppColors.danger),
-      'bonus' => (Icons.card_giftcard_outlined, AppColors.accent),
+      'bonus' => (Icons.card_giftcard_outlined, AppColors.accentStrong),
       'note' => (Icons.sticky_note_2_outlined, AppColors.info),
       _ => (Icons.check_circle_outline, AppColors.success),
     };
@@ -983,7 +983,7 @@ class _S extends State<EmployeeDetailsScreen> {
               label: e.bonuses[i].reason.isEmpty ? 'مكافأة' : e.bonuses[i].reason,
               sub: arabicDateTime(e.bonuses[i].date),
               amount: e.bonuses[i].amount,
-              color: AppColors.accent,
+              color: AppColors.accentStrong,
               onDelete: () => _voidRecord('bonus', 'مكافأة', e.bonuses[i].amount, e.bonuses[i].id,
                   e.bonuses[i].toJson(), arabicDateTime(e.bonuses[i].date), () => e.bonuses.removeAt(i)),
             ),

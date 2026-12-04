@@ -1,3 +1,6 @@
+# Session 9 — 2026-12-04 (branch feature/ui-statements-corrections)
+- Added account statements (supplier/customer), documented amount edit + void for supplier purchases/payments and customer sales/payments, AppNetCard, contrast fixes, label renames, tests. CI run result: pending at time of writing (see next entry).
+
 # Session 5 — 2026-11-21 (branch feature/customer-receivables-commercial)
 - قرار المالك: إلغاء موضوع المفاتيح. البناء بقى APK عادي بيتنشر كـRelease للتنزيل اليدوي. أوامر خصم/مكافأة الموظفين بقت بتتنفّذ فعلًا (كانت بتتفهم بس ومبتتنفذش). build #97 = `cb39da8`.
 - ميزة: **مستحقات العملاء من الشات** — عميل جديد (برصيد سابق عليه/له)، بيع آجل وزيادات (بتاريخ ماضي/امبارح)،

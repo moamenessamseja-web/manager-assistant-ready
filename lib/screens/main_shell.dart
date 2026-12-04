@@ -132,13 +132,13 @@ class _MainShellState extends State<MainShell> {
         title = 'القائمة';
         break;
       case 1:
-        title = 'المحادثة';
+        title = 'كلم المساعد';
         break;
       case 2:
         title = 'الدفتر';
         break;
       case 3:
-        title = 'المستحقات';
+        title = 'الحسابات';
         break;
       case 4:
         title = 'الموظفين';
@@ -378,10 +378,10 @@ class _NavItem extends StatelessWidget {
                 label,
                 style: TextStyle(
                   fontFamily: 'Tajawal',
-                  fontSize: 10,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   color:
-                      isSelected ? AppColors.primary : AppColors.textDisabled,
+                      isSelected ? AppColors.primary : AppColors.textHint,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

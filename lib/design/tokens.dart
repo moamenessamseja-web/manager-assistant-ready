@@ -29,7 +29,10 @@ class AppColors {
   // ── Text ──────────────────────────────────────────────────
   static const textPrimary   = Color(0xFF1E293B);
   static const textSecondary = Color(0xFF55657A);
-  static const textDisabled  = Color(0xFF98A4B3);
+  /// أيقونات وعناصر معطّلة فقط (3.6:1) — مش للنص.
+  static const textDisabled  = Color(0xFF7A8799);
+  /// نص تلميحات الحقول وعناوين التنقل غير المحدّدة (4.7:1 على الأبيض).
+  static const textHint      = Color(0xFF64748B);
 
   // ── Brand — أزرق البحر العميق (البنية) ─────────────────────
   static const primary       = Color(0xFF084A6F);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
+import '../models/audit_entry.dart';
 import '../models/supplier.dart';
 import '../services/storage_service.dart';
 import '../services/app_state.dart';
@@ -7,6 +8,7 @@ import '../design/tokens.dart';
 import '../design/app_theme.dart';
 import '../design/widgets.dart';
 import '../design/format.dart';
+import 'void_dialog.dart';
 
 /// مساران منفصلان بوضوح (To Accio §2):
 ///  • تسجيل توريد بقيمة (بضاعة مستلمة) → يزوّد "إجمالي البضاعة".
@@ -279,7 +281,7 @@ class _SupplierReportScreenState extends State<SupplierReportScreen> {
   String get _title => switch (widget.kind) {
         SupplierReportKind.purchases => 'إجمالي البضاعة',
         SupplierReportKind.payments => 'إجمالي المدفوع',
-        SupplierReportKind.balance => 'المستحقات',
+        SupplierReportKind.balance => 'الحسابات',
       };
 
   DateTime? get _since {
@@ -295,6 +297,164 @@ class _SupplierReportScreenState extends State<SupplierReportScreen> {
   bool _inPeriod(DateTime d) {
     final s = _since;
     return s == null || !d.isBefore(s);
+  }
+
+  // ── تصحيح الحركات (تعديل أو إلغاء بسبب — الأصل بيفضل في سجل التصحيحات) ──
+
+  Supplier? _fresh() {
+    for (final x in StorageService.suppliers()) {
+      if (x.id == widget.supplier.id) return x;
+    }
+    return null;
+  }
+
+  Widget _correctionMenu({required VoidCallback onEdit, required VoidCallback onVoid}) {
+    return PopupMenuButton<String>(
+      tooltip: 'تصحيح الحركة',
+      icon: const Icon(Icons.more_vert, size: 20),
+      onSelected: (v) => v == 'edit' ? onEdit() : onVoid(),
+      itemBuilder: (_) => const [
+        PopupMenuItem(value: 'edit', child: Text('تعديل المبلغ (بسبب)')),
+        PopupMenuItem(value: 'void', child: Text('إلغاء الحركة (بسبب)')),
+      ],
+    );
+  }
+
+  Future<void> _editPurchase(SupplierPurchase p) async {
+    final label = p.item.isEmpty ? 'توريد' : 'توريد ${p.item}';
+    final sum = '$label ${money(p.total)} — ${arabicDate(p.date)}';
+    final qty = p.quantity;
+    await editAmountWithAudit(
+      context,
+      title: 'تعديل مبلغ توريد',
+      summary: sum,
+      current: p.total,
+      entry: (id, reason, at, n) => AuditEntry(
+        id: id,
+        at: at,
+        action: 'edit',
+        ownerType: 'supplier',
+        ownerId: widget.supplier.id,
+        ownerName: widget.supplier.name,
+        recordType: 'purchase',
+        recordId: p.id,
+        summary: '$label: ${money(p.total)} ← ${money(n)}',
+        amount: p.total,
+        reason: reason,
+        original: p.toJson(),
+        correctedTo: {
+          ...p.toJson(),
+          'total': n,
+          if (qty != null && qty > 0) 'unitPrice': n / qty,
+        },
+      ),
+      apply: (n) async {
+        final sup = _fresh();
+        if (sup == null) throw StateError('المورد مش موجود');
+        final i = sup.purchases.indexWhere((x) => x.id == p.id);
+        if (i < 0) throw StateError('الحركة مش موجودة');
+        sup.purchases[i].total = n;
+        final q = sup.purchases[i].quantity;
+        if (q != null && q > 0) sup.purchases[i].unitPrice = n / q;
+        await StorageService.saveSupplier(sup);
+      },
+    );
+  }
+
+  Future<void> _voidPurchase(SupplierPurchase p) async {
+    final label = p.item.isEmpty ? 'توريد' : 'توريد ${p.item}';
+    final sum = '$label ${money(p.total)} — ${arabicDate(p.date)}';
+    await voidWithAudit(
+      context,
+      title: 'إلغاء توريد',
+      summary: sum,
+      entry: (id, reason, at) => AuditEntry(
+        id: id,
+        at: at,
+        action: 'void',
+        ownerType: 'supplier',
+        ownerId: widget.supplier.id,
+        ownerName: widget.supplier.name,
+        recordType: 'purchase',
+        recordId: p.id,
+        summary: sum,
+        amount: p.total,
+        reason: reason,
+        original: p.toJson(),
+      ),
+      apply: () async {
+        final sup = _fresh();
+        if (sup == null) throw StateError('المورد مش موجود');
+        final before = sup.purchases.length;
+        sup.purchases.removeWhere((x) => x.id == p.id);
+        if (sup.purchases.length == before) throw StateError('الحركة مش موجودة');
+        await StorageService.saveSupplier(sup);
+      },
+    );
+  }
+
+  Future<void> _editPayment(SupplierPayment p) async {
+    final sum = 'دفعة ${money(p.amount)} — ${arabicDate(p.date)}';
+    await editAmountWithAudit(
+      context,
+      title: 'تعديل مبلغ دفعة',
+      summary: sum,
+      current: p.amount,
+      entry: (id, reason, at, n) => AuditEntry(
+        id: id,
+        at: at,
+        action: 'edit',
+        ownerType: 'supplier',
+        ownerId: widget.supplier.id,
+        ownerName: widget.supplier.name,
+        recordType: 'payment',
+        recordId: p.id,
+        summary: 'دفعة: ${money(p.amount)} ← ${money(n)}',
+        amount: p.amount,
+        reason: reason,
+        original: p.toJson(),
+        correctedTo: {...p.toJson(), 'amount': n},
+      ),
+      apply: (n) async {
+        final sup = _fresh();
+        if (sup == null) throw StateError('المورد مش موجود');
+        final i = sup.payments.indexWhere((x) => x.id == p.id);
+        if (i < 0) throw StateError('الحركة مش موجودة');
+        sup.payments[i].amount = n;
+        await StorageService.saveSupplier(sup);
+      },
+    );
+  }
+
+  Future<void> _voidPayment(SupplierPayment p) async {
+    final sum = 'دفعة ${money(p.amount)} — ${arabicDate(p.date)}';
+    await voidWithAudit(
+      context,
+      title: 'إلغاء دفعة',
+      summary: sum,
+      entry: (id, reason, at) => AuditEntry(
+        id: id,
+        at: at,
+        action: 'void',
+        ownerType: 'supplier',
+        ownerId: widget.supplier.id,
+        ownerName: widget.supplier.name,
+        recordType: 'payment',
+        recordId: p.id,
+        summary: sum,
+        amount: p.amount,
+        reason: reason,
+        original: p.toJson(),
+      ),
+      apply: () async {
+        final sup = _fresh();
+        if (sup == null) throw StateError('المورد مش موجود');
+        final before = sup.payments.length;
+        sup.payments.removeWhere((x) => x.id == p.id);
+        if (sup.payments.length == before) throw StateError('الحركة مش موجودة');
+        await StorageService.saveSupplier(sup);
+      },
+    );
   }
 
   @override
@@ -351,6 +511,10 @@ class _SupplierReportScreenState extends State<SupplierReportScreen> {
                     Text(money(p.total),
                         style: AppText.label.copyWith(
                             fontWeight: FontWeight.w700, color: AppColors.info)),
+                    _correctionMenu(
+                      onEdit: () => _editPurchase(p),
+                      onVoid: () => _voidPurchase(p),
+                    ),
                   ]),
                   const SizedBox(height: 4),
                   Wrap(spacing: AppSpace.x3, runSpacing: 2, children: [
@@ -405,6 +569,10 @@ class _SupplierReportScreenState extends State<SupplierReportScreen> {
                     if (p.note.isNotEmpty) Text(p.note, style: AppText.caption),
                   ]),
                 ),
+                _correctionMenu(
+                  onEdit: () => _editPayment(p),
+                  onVoid: () => _voidPayment(p),
+                ),
               ]),
             ),
           ),
@@ -417,7 +585,7 @@ class _SupplierReportScreenState extends State<SupplierReportScreen> {
     if (_settle == 1) rows = rows.where((r) => !r.isSettled).toList();
     final totalRemaining = rows.fold<double>(0, (t, r) => t + r.remaining);
     return [
-      _header('${rows.length} بند', money(totalRemaining), AppColors.accent),
+      _header('${rows.length} بند', money(totalRemaining), AppColors.accentStrong),
       Padding(
         padding: const EdgeInsets.only(bottom: AppSpace.x3),
         child: Wrap(spacing: AppSpace.x2, children: [
@@ -456,7 +624,7 @@ class _SupplierReportScreenState extends State<SupplierReportScreen> {
                   else
                     Text(money(r.remaining),
                         style: AppText.label.copyWith(
-                            fontWeight: FontWeight.w700, color: AppColors.accent)),
+                            fontWeight: FontWeight.w700, color: AppColors.accentStrong)),
                 ]),
                 const SizedBox(height: 4),
                 Text(

@@ -9,6 +9,8 @@ import '../models/customer.dart';
 import '../services/app_state.dart';
 import '../services/storage_service.dart';
 import 'receivables_screen.dart' show parseMoney;
+import 'statement_screen.dart';
+import '../services/statement_service.dart';
 import 'void_dialog.dart';
 
 /// حساب العميل: الرصيد + بيع آجل + دفعة + السجل. (عكس شاشة تفاصيل الموظف:
@@ -63,25 +65,18 @@ class CustomerDetailsScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.all(AppSpace.x4),
             children: [
-              AppCard(
-                elevated: true,
-                padding: const EdgeInsets.all(AppSpace.x4),
-                child: Column(
-                  children: [
-                    Text(
-                      c.owes ? 'عليه' : (b < -0.005 ? 'رصيد لصالحه' : 'مسدّد'),
-                      style: AppText.caption,
-                    ),
-                    Text(money(b.abs()),
-                        style: AppText.titleMedium.copyWith(
-                            color: color, fontSize: 28, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 4),
-                    Text(
-                        'إجمالي المبيعات ${money(c.totalSales)} • المدفوع ${money(c.totalPaid)}',
-                        style: AppText.caption),
-                    if (c.phone.isNotEmpty) Text(c.phone, style: AppText.caption),
-                  ],
-                ),
+              AppNetCard(
+                title: 'الرصيد المتبقي على العميل',
+                value: money(b.abs()),
+                description: c.owes
+                    ? 'ده اللي على العميل لنا'
+                    : (b < -0.005 ? 'العميل دفع زيادة — رصيد لصالحه' : 'الحساب مسدّد — مفيش رصيد'),
+                icon: c.owes
+                    ? Icons.arrow_circle_up_outlined
+                    : (b < -0.005 ? Icons.arrow_circle_down_outlined : Icons.check_circle_outline),
+                color: color,
+                footnote:
+                    'إجمالي المبيعات ${money(c.totalSales)} • المدفوع ${money(c.totalPaid)}${c.phone.isEmpty ? '' : ' • ${c.phone}'}',
               ),
               const SizedBox(height: AppSpace.x3),
               if (c.archived)
@@ -108,6 +103,23 @@ class CustomerDetailsScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: AppSpace.x2),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => StatementScreen(
+                      title: 'كشف حساب — ${c.name}',
+                      build: (from, to) {
+                        final cur = _find() ?? c;
+                        return StatementService.forCustomer(cur, from: from, to: to);
+                      },
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.description_outlined),
+                label: const Text('كشف حساب للمشاركة (واتساب)'),
+              ),
               const AppSectionHeader(title: 'السجل'),
               if (rows.isEmpty)
                 const Padding(
@@ -133,6 +145,13 @@ class CustomerDetailsScreen extends StatelessWidget {
                               fontWeight: FontWeight.w700),
                         ),
                         IconButton(
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          color: AppColors.primary,
+                          tooltip: 'تعديل المبلغ (بسبب)',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => _editEntry(context, c, r),
+                        ),
+                        IconButton(
                           icon: const Icon(Icons.delete_outline, size: 18),
                           color: AppColors.danger,
                           tooltip: 'إلغاء الحركة (بسبب)',
@@ -146,6 +165,67 @@ class CustomerDetailsScreen extends StatelessWidget {
             ],
           ),
         );
+      },
+    );
+  }
+
+  /// تعديل مبلغ بيع/دفعة بسبب مسجّل: الأصل والجديد بيتحفظوا في سجل التصحيحات،
+  /// والرصيد بيتحسب بالمبلغ الجديد.
+  Future<void> _editEntry(BuildContext context, Customer c, _Row r) async {
+    final label = r.isSale ? (r.text.isEmpty ? 'مبيعات آجلة' : r.text) : 'دفعة';
+    final sum = '$label ${money(r.amount)} — ${arabicDate(r.date)}';
+    final field = r.isSale ? 'total' : 'amount';
+    await editAmountWithAudit(
+      context,
+      title: r.isSale ? 'تعديل مبلغ بيع آجل' : 'تعديل مبلغ دفعة',
+      summary: sum,
+      current: r.amount,
+      entry: (id, reason, at, n) => AuditEntry(
+        id: id,
+        at: at,
+        action: 'edit',
+        ownerType: 'customer',
+        ownerId: c.id,
+        ownerName: c.name,
+        recordType: r.isSale ? 'sale' : 'payment',
+        recordId: r.id,
+        summary: '$label: ${money(r.amount)} ← ${money(n)}',
+        amount: r.amount,
+        reason: reason,
+        original: r.original,
+        correctedTo: {...r.original, field: n},
+      ),
+      apply: (n) async {
+        final ok = await StorageService.mutateCustomer(c.id, (x) {
+          if (r.isSale) {
+            final i = x.sales.indexWhere((e) => e.id == r.id);
+            if (i < 0) return false;
+            final o = x.sales[i];
+            x.sales[i] = CreditSale(
+              id: o.id,
+              item: o.item,
+              quantity: o.quantity,
+              unit: o.unit,
+              total: n,
+              date: o.date,
+              note: o.note,
+              opening: o.opening,
+            );
+            return true;
+          }
+          final i = x.payments.indexWhere((e) => e.id == r.id);
+          if (i < 0) return false;
+          final o = x.payments[i];
+          x.payments[i] = CustomerPayment(
+            id: o.id,
+            amount: n,
+            date: o.date,
+            note: o.note,
+            opening: o.opening,
+          );
+          return true;
+        });
+        if (!ok) throw StateError('الحركة مش موجودة');
       },
     );
   }

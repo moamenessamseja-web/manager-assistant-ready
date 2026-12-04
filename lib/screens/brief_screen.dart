@@ -95,7 +95,7 @@ class _BriefScreenState extends State<BriefScreen> {
                   Expanded(
                     child: _StatCard(
                       '${pendingCommitments.length}',
-                      'التزامات',
+                      'اللي عليك',
                       BadgeKind.info,
                     ),
                   ),
@@ -439,7 +439,7 @@ class _StatCard extends StatelessWidget {
       case BadgeKind.info:
         return (AppColors.infoTint, AppColors.info);
       case BadgeKind.accent:
-        return (AppColors.accentTint, AppColors.accent);
+        return (AppColors.accentTint, AppColors.accentStrong);
       case BadgeKind.neutral:
         return (AppColors.surfaceMuted, AppColors.textSecondary);
     }

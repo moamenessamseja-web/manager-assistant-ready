@@ -127,7 +127,7 @@ class _S extends State<SettingsScreen> {
                   onSubmitted: (_) => _saveCafeName(),
                   decoration: const InputDecoration(
                     labelText: 'اسم الكافيه',
-                    helperText: 'بيظهر في القائمة والمحادثة بدل «مساعد الإدارة». سيبه فاضي للعنوان العام.',
+                    helperText: 'بيظهر في القائمة وشاشة «كلم المساعد» بدل «مساعد الإدارة». سيبه فاضي للعنوان العام.',
                   ),
                 ),
                 Align(

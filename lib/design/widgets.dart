@@ -467,6 +467,97 @@ class AppMetricCard extends StatelessWidget {
   }
 }
 
+/// بطاقة «الصافي / الرصيد» — أهم رقم في الشاشة.
+/// المعنى بيتوصّل بالنص (عنوان + قيمة + وصف) وبأيقونة، واللون للتأكيد بس:
+/// لو اللون اتشال، الرقم لسه مفهوم. الرقم المالي هو اللي بياخد الاهتمام البصري.
+class AppNetCard extends StatelessWidget {
+  /// مثال: «الرصيد المتبقي»
+  final String title;
+
+  /// مثال: «1,200 ج»
+  final String value;
+
+  /// جملة بتقول معنى الرقم بالكلمات: «عليه تدفع لنا» / «مستحق للمورد علينا» / «مسدّد».
+  final String description;
+  final IconData icon;
+  final Color color;
+  final String? footnote;
+  final VoidCallback? onTap;
+
+  const AppNetCard({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.description,
+    required this.icon,
+    this.color = AppColors.primary,
+    this.footnote,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: '$title: $value. $description',
+      child: Material(
+        color: color.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpace.x4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: color, width: 1.5),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppText.body.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary),
+                ),
+                const SizedBox(height: AppSpace.x1),
+                Text(
+                  value,
+                  style: AppText.h1.copyWith(
+                      fontSize: 34, fontWeight: FontWeight.w800, color: color, height: 1.2),
+                ),
+                const SizedBox(height: AppSpace.x2),
+                Row(
+                  children: [
+                    Icon(icon, size: AppIconSize.md, color: color),
+                    const SizedBox(width: AppSpace.x2),
+                    Expanded(
+                      child: Text(
+                        description,
+                        style: AppText.body.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textPrimary),
+                      ),
+                    ),
+                  ],
+                ),
+                if (footnote != null) ...[
+                  const SizedBox(height: AppSpace.x1),
+                  Text(footnote!, style: AppText.caption),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Premium Quick Action Button — for dashboard quick actions
 class AppQuickAction extends StatelessWidget {
   final IconData icon;
