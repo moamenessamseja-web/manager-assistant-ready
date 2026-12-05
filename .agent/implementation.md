@@ -20,7 +20,7 @@ Last updated: 2026-12-05 (Session 11). CI = green for d1d0517 (run #144, build-1
 | Contrast fixes (accentStrong, textHint, nav label 12pt) | Implemented, CI green; not individually confirmed | |
 | Label renames (UI only) | Implemented, CI green; not individually confirmed | parser keywords untouched |
 | Widget tests for StatementScreen and the amount-edit dialog | Implemented, CI green (build-144) | void (reason) dialog and edit via real detail screens: not tested |
-| Install-over-update failure (2026-12-01) | Not diagnosed | compare package id/versionCode/signing cert |
+| Install-over-update failure | Root cause found (signing cert differs per CI build, verified on builds 142 vs 144); **fix not implemented** | Phase 0 of `.agent/NEXT_PROMPT.md`; on-device error text still not seen |
 
 ## 1. Chat command pipeline (Phase B)
 Flow: text/voice → `AssistantController.handle` → pending-clarification resume → `LocalCommandParser.parse`

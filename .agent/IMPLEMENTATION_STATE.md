@@ -1,3 +1,23 @@
+# SESSION 12 — 2026-12-05 — owner feedback on build-144 + signing root cause + next-phase prompt (docs only, no code)
+
+## Owner report (stated)
+- Installed **build-144 (`d1d0517`) manually and it succeeded.** It did **not** install over the old version; he had to uninstall first, as before. Scope of what he exercised on the device was not listed (per-feature device checks still unconfirmed).
+- Product insight (field sessions with cafe owners): ~90% open the app **twice a day, at shift close / handover**. Money first: owed to me / I owe, close the shift and count the drawer, commitments, shortages and ordering from suppliers, then pocket the cash and leave. Shift open, day close and the weekly brief already exist but are buried in the side drawer.
+- Decisions: front door = reshape the existing Today tab (option A). No "handover to owner" movement: the owner takes the cash, closes the shift, and types the drawer amount when opening the next shift. Day close (aggregating both shifts) stays as is in the drawer and is also surfaced on the front door.
+
+## Verified this session (evidence)
+- The APKs downloaded from releases match the release-note SHA-256 (142: `8be98d58…1318`, 144: `ccf3f6a1…20b5`).
+- **The APK signing certificate differs between builds:** build-142 `64f734e7…59c5`, build-144 `8670f22c…044f` (v2 signature block, cert DER SHA-256). `.github/workflows/build-apk.yml` has no keystore/signing config or secrets, so each CI run signs with a fresh debug key. Android requires the same signing certificate to update, so this is a sufficient cause of "won't install over the old one". **Not verified:** the actual on-device error message, and no fix has been tried yet.
+- Gaps vs "برين ستورم" (checked in code): no shift reopen with audit (only shortage reopen and daily-close re-aggregation); no lateness field on Employee; Shift has no participants / custodian / planned times; no best-sales-day or per-employee absence in the weekly brief; no Friday notification; no closing-receipt image/logo; byline still `مساعد الإدارة v1.0`; launcher icon default (android/ is generated in CI); raw `scheduled` shown in `memory_screen.dart:368`.
+- Mistake owned: in build-144 I colored suppliers-due red while the same number is gold elsewhere on Today, and showed 8,800 twice (badge + card).
+
+## Deliverable
+- `.agent/NEXT_PROMPT.md` (same file given to the owner): phased, execution-ready prompt. Phase 0 = fixed signing key (needs owner approval and secrets; one last reinstall for existing customers via in-app backup/restore).
+
+## Next steps
+1. Owner reviews/approves `NEXT_PROMPT.md`; decide Phase 0 secrets route.
+2. Execute Phase 0 and Phase 1 (can run in parallel; Phase 1 does not depend on signing).
+
 # SESSION 11 — 2026-12-05 — AppNetCard on headline numbers, widget tests, dialog controller-lifecycle fix
 
 > Branch: `feature/ui-statements-corrections` (not merged). Baseline: docs commit `627f44c` on top of `2fc661e` (build-142, owner-reported install success).

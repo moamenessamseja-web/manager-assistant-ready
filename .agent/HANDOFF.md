@@ -1,3 +1,8 @@
+# Handoff — SESSION 12 (2026-12-05) — read this block first
+- **Next task: execute `.agent/NEXT_PROMPT.md`** (owner approval of the prompt and of Phase 0 is still pending).
+- **Known blocker for customer updates:** every CI build is signed with a different key (cert SHA-256 differs between build-142 and build-144; no signing config in the workflow). Users must uninstall to install a new build, which loses local data unless they export a JSON backup first. Fix = Phase 0 (fixed keystore via GitHub Secrets; never commit the keystore).
+- build-144 (`d1d0517`): CI green, installed manually by the owner OK. Untouched since: code is identical; only docs commits after it.
+
 # Handoff — SESSION 11 (2026-12-05) — read this block first
 - **Newest CI-green: `build-144` = commit `d1d0517`** (branch `feature/ui-statements-corrections`). Not device-tested. **Last owner-reported good APK: `build-142` / `2fc661e`.** Keep a JSON backup before installing build-144.
 - **Distrust:** run #143 / `08e6bc9` (red), run #141 / `efb4635` (red).
