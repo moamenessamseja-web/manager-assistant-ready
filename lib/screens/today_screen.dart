@@ -12,6 +12,7 @@ import '../services/assistant_controller.dart';
 import '../services/local_command_parser.dart';
 import 'ask_assistant.dart';
 import 'memory_lists.dart';
+import 'receivables_screen.dart';
 import 'staff_screen.dart';
 import 'suppliers_screen.dart';
 import 'shortages_screen.dart';
@@ -233,6 +234,22 @@ class _S extends State<TodayScreen> {
                       .copyWith(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: AppSpace.x3),
+                // أهم رقم مالي: اللي علينا للموردين — بالكلمات والأيقونة مش باللون بس.
+                AppNetCard(
+                  title: 'علينا للموردين',
+                  value: money(suppliersDue),
+                  description: suppliersDue > 0.005
+                      ? 'مستحق للموردين علينا — اضغط للتفاصيل'
+                      : 'مفيش مستحقات للموردين',
+                  icon: suppliersDue > 0.005
+                      ? Icons.arrow_circle_up_outlined
+                      : Icons.check_circle_outline,
+                  color: suppliersDue > 0.005
+                      ? AppColors.danger
+                      : AppColors.success,
+                  onTap: () => _open(context, const SuppliersScreen()),
+                ),
+                const SizedBox(height: AppSpace.x3),
                 Row(
                   children: [
                     Expanded(
@@ -263,24 +280,24 @@ class _S extends State<TodayScreen> {
                   children: [
                     Expanded(
                       child: _MiniMetric(
-                        label: 'علينا للموردين',
-                        onTap: () => _open(context, const SuppliersScreen()),
-                        value: '${suppliersDue.toStringAsFixed(0)} ج',
-                        icon: Icons.local_shipping_outlined,
-                        color: suppliersDue > 0
-                            ? AppColors.accentStrong
-                            : AppColors.success,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpace.x3),
-                    Expanded(
-                      child: _MiniMetric(
                         label: 'النواقص',
                         onTap: () => _open(context, const ShortagesScreen()),
                         value: '$shortagesCount',
                         icon: Icons.shopping_basket_outlined,
                         color: shortagesCount > 0
                             ? AppColors.warning
+                            : AppColors.success,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.x3),
+                    Expanded(
+                      child: _MiniMetric(
+                        label: 'لينا عند العملاء',
+                        onTap: () => _open(context, const ReceivablesScreen()),
+                        value: money(customersOwed),
+                        icon: Icons.groups_outlined,
+                        color: customersOwed > 0.005
+                            ? AppColors.accentStrong
                             : AppColors.success,
                       ),
                     ),

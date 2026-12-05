@@ -69,26 +69,17 @@ class _ReceivablesScreenState extends State<ReceivablesScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
                 AppSpace.x4, 0, AppSpace.x4, AppSpace.x4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _Tile(
-                    label: 'إجمالي الحسابات (اللي لنا برّه)',
-                    value: money(totalReceivables(all)),
-                    icon: Icons.account_balance_wallet_outlined,
-                    color: debtors > 0 ? AppColors.accentStrong : AppColors.success,
-                  ),
-                ),
-                const SizedBox(width: AppSpace.x3),
-                Expanded(
-                  child: _Tile(
-                    label: 'عملاء عليهم فلوس',
-                    value: '$debtors',
-                    icon: Icons.groups_outlined,
-                    color: debtors > 0 ? AppColors.warning : AppColors.success,
-                  ),
-                ),
-              ],
+            // أهم رقم في الشاشة: إجمالي اللي لنا برّه — بالكلمات والأيقونة مش باللون بس.
+            child: AppNetCard(
+              title: 'إجمالي اللي لنا برّه',
+              value: money(totalReceivables(all)),
+              description: debtors > 0
+                  ? 'عدد العملاء اللي عليهم فلوس: $debtors'
+                  : 'مفيش عميل عليه فلوس',
+              icon: debtors > 0
+                  ? Icons.arrow_circle_up_outlined
+                  : Icons.check_circle_outline,
+              color: debtors > 0 ? AppColors.accentStrong : AppColors.success,
             ),
           ),
         ),
@@ -195,44 +186,6 @@ class _DateTimeLineState extends State<_DateTimeLine> {
           const Icon(Icons.access_time, size: 16),
           const SizedBox(width: 4),
           Text(clockTime12(_now), style: AppText.caption),
-        ],
-      ),
-    );
-  }
-}
-
-class _Tile extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-  const _Tile(
-      {required this.label,
-      required this.value,
-      required this.icon,
-      required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      elevated: true,
-      padding: const EdgeInsets.all(AppSpace.x3),
-      child: Row(
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(width: AppSpace.x2),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(value,
-                    style: AppText.titleMedium
-                        .copyWith(color: color, fontWeight: FontWeight.w700),
-                    overflow: TextOverflow.ellipsis),
-                Text(label, style: AppText.caption, overflow: TextOverflow.ellipsis),
-              ],
-            ),
-          ),
         ],
       ),
     );

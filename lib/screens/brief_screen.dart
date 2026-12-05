@@ -172,12 +172,19 @@ class _BriefScreenState extends State<BriefScreen> {
                 padding: const EdgeInsets.all(AppSpace.x4),
                 child: Column(
                   children: [
-                    _Row(
-                      label: 'إجمالي اللي لنا برّه (دلوقتي)',
-                      value: '${recv.outstanding.toStringAsFixed(0)} ج',
-                      badgeKind: recv.outstanding > 0
-                          ? BadgeKind.warning
-                          : BadgeKind.success,
+                    // أهم رقم في القسم: الرصيد الحالي منفصل عن حركة الأسبوع تحته.
+                    AppNetCard(
+                      title: 'إجمالي اللي لنا برّه (دلوقتي)',
+                      value: money(recv.outstanding),
+                      description: recv.outstanding > 0.005
+                          ? 'فلوس العملاء عندنا — اضغط لفتح الحسابات'
+                          : 'مفيش فلوس برّه — كل الحسابات مسدّدة',
+                      icon: recv.outstanding > 0.005
+                          ? Icons.arrow_circle_up_outlined
+                          : Icons.check_circle_outline,
+                      color: recv.outstanding > 0.005
+                          ? AppColors.accentStrong
+                          : AppColors.success,
                       onTap: () =>
                           _navigateTo(context, const ReceivablesScreen()),
                     ),
