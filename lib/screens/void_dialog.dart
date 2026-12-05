@@ -10,47 +10,71 @@ import 'receivables_screen.dart' show parseMoney;
 /// بيسأل عن سبب إلغاء حركة مالية (إجباري). الحركة مش بتتمسح من التاريخ:
 /// بتتحفظ كاملة في «سجل التصحيحات» مع السبب والوقت.
 Future<String?> askCorrectionReason(BuildContext context,
-    {required String title, required String summary}) async {
-  final ctrl = TextEditingController();
-  final r = await showDialog<String>(
-    context: context,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setS) => AlertDialog(
-        title: Text(title),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(summary),
-              const SizedBox(height: 8),
-              const Text(
-                'الحركة مش هتتمسح من التاريخ: هتتحفظ في «سجل التصحيحات» مع السبب '
-                'والوقت، والأرصدة هتتحسب من غيرها.',
-                style: TextStyle(fontSize: 12),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: ctrl,
-                autofocus: true,
-                onChanged: (_) => setS(() {}),
-                decoration: const InputDecoration(labelText: 'سبب الإلغاء (مطلوب)'),
-              ),
-            ],
-          ),
+        {required String title, required String summary}) =>
+    showDialog<String>(
+      context: context,
+      builder: (_) => _ReasonDialog(title: title, summary: summary),
+    );
+
+/// الحوار هو اللي بيملك الـ controller وبيعمل له dispose في State.dispose —
+/// يعني بعد ما الـ route يتشال فعلًا (مش بعد await مباشرة، لأن أنيميشن الإغلاق
+/// كان لسه بيعيد بناء الحقل بـ controller متقفل).
+class _ReasonDialog extends StatefulWidget {
+  final String title;
+  final String summary;
+  const _ReasonDialog({required this.title, required this.summary});
+
+  @override
+  State<_ReasonDialog> createState() => _ReasonDialogState();
+}
+
+class _ReasonDialogState extends State<_ReasonDialog> {
+  final _ctrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.summary),
+            const SizedBox(height: 8),
+            const Text(
+              'الحركة مش هتتمسح من التاريخ: هتتحفظ في «سجل التصحيحات» مع السبب '
+              'والوقت، والأرصدة هتتحسب من غيرها.',
+              style: TextStyle(fontSize: 12),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _ctrl,
+              autofocus: true,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(labelText: 'سبب الإلغاء (مطلوب)'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('تراجع')),
-          TextButton(
-            onPressed: ctrl.text.trim().length >= 2 ? () => Navigator.pop(ctx, ctrl.text.trim()) : null,
-            child: const Text('إلغاء الحركة', style: TextStyle(color: AppColors.danger)),
-          ),
-        ],
       ),
-    ),
-  );
-  ctrl.dispose();
-  return r;
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context), child: const Text('تراجع')),
+        TextButton(
+          onPressed: _ctrl.text.trim().length >= 2
+              ? () => Navigator.pop(context, _ctrl.text.trim())
+              : null,
+          child: const Text('إلغاء الحركة', style: TextStyle(color: AppColors.danger)),
+        ),
+      ],
+    );
+  }
 }
 
 /// ينفّذ إلغاء حركة بتتبّع كامل: (١) يسأل عن السبب (٢) يسجّل التصحيح الأول
@@ -90,72 +114,100 @@ Future<({double amount, String reason})?> askAmountCorrection(
   required String title,
   required String summary,
   required double current,
-}) async {
-  final amountCtrl = TextEditingController(
-      text: current == current.truncateToDouble()
-          ? current.toInt().toString()
-          : current.toString());
-  final reasonCtrl = TextEditingController();
-  final r = await showDialog<({double amount, String reason})>(
-    context: context,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setS) {
-        final v = parseMoney(amountCtrl.text);
-        final reason = reasonCtrl.text.trim();
-        final changed = v != null && v > 0 && (v - current).abs() > 0.004;
-        final ok = changed && reason.length >= 2;
-        return AlertDialog(
-          title: Text(title),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(summary),
-                const SizedBox(height: 8),
-                const Text(
-                  'المبلغ القديم هيفضل محفوظ في «سجل التصحيحات» مع المبلغ الجديد '
-                  'والسبب والوقت. الأرصدة هتتحسب بالمبلغ الجديد.',
-                  style: TextStyle(fontSize: 12),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: amountCtrl,
-                  autofocus: true,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  onChanged: (_) => setS(() {}),
-                  decoration: const InputDecoration(labelText: 'المبلغ الصح (ج)'),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: reasonCtrl,
-                  onChanged: (_) => setS(() {}),
-                  decoration: const InputDecoration(
-                      labelText: 'سبب التعديل (مطلوب)',
-                      hintText: 'مثال: اتسجل 500 بالغلط بدل 50'),
-                ),
-                if (v != null && changed) ...[
-                  const SizedBox(height: 8),
-                  Text('قبل: ${money(current)}  ←  بعد: ${money(v)}',
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                ],
-              ],
+}) =>
+    showDialog<({double amount, String reason})>(
+      context: context,
+      builder: (_) =>
+          _AmountDialog(title: title, summary: summary, current: current),
+    );
+
+/// نفس فكرة _ReasonDialog: الحوار بيملك الـ controllers وبيقفلهم في dispose.
+class _AmountDialog extends StatefulWidget {
+  final String title;
+  final String summary;
+  final double current;
+  const _AmountDialog(
+      {required this.title, required this.summary, required this.current});
+
+  @override
+  State<_AmountDialog> createState() => _AmountDialogState();
+}
+
+class _AmountDialogState extends State<_AmountDialog> {
+  late final TextEditingController _amountCtrl;
+  final _reasonCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final c = widget.current;
+    _amountCtrl = TextEditingController(
+        text: c == c.truncateToDouble() ? c.toInt().toString() : c.toString());
+  }
+
+  @override
+  void dispose() {
+    _amountCtrl.dispose();
+    _reasonCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final v = parseMoney(_amountCtrl.text);
+    final reason = _reasonCtrl.text.trim();
+    final changed = v != null && v > 0 && (v - widget.current).abs() > 0.004;
+    final ok = changed && reason.length >= 2;
+    return AlertDialog(
+      title: Text(widget.title),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.summary),
+            const SizedBox(height: 8),
+            const Text(
+              'المبلغ القديم هيفضل محفوظ في «سجل التصحيحات» مع المبلغ الجديد '
+              'والسبب والوقت. الأرصدة هتتحسب بالمبلغ الجديد.',
+              style: TextStyle(fontSize: 12),
             ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('تراجع')),
-            TextButton(
-              onPressed: ok ? () => Navigator.pop(ctx, (amount: v, reason: reason)) : null,
-              child: const Text('حفظ التعديل'),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _amountCtrl,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(labelText: 'المبلغ الصح (ج)'),
             ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _reasonCtrl,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(
+                  labelText: 'سبب التعديل (مطلوب)',
+                  hintText: 'مثال: اتسجل 500 بالغلط بدل 50'),
+            ),
+            if (v != null && changed) ...[
+              const SizedBox(height: 8),
+              Text('قبل: ${money(widget.current)}  ←  بعد: ${money(v)}',
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
+            ],
           ],
-        );
-      },
-    ),
-  );
-  amountCtrl.dispose();
-  reasonCtrl.dispose();
-  return r;
+        ),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context), child: const Text('تراجع')),
+        TextButton(
+          onPressed: ok
+              ? () => Navigator.pop(context, (amount: v, reason: reason))
+              : null,
+          child: const Text('حفظ التعديل'),
+        ),
+      ],
+    );
+  }
 }
 
 /// تعديل مبلغ حركة بتتبّع كامل: (١) المبلغ الجديد + السبب (٢) تسجيل التصحيح
