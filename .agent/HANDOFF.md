@@ -1,3 +1,10 @@
+# Handoff — SESSION 11 (2026-12-05) — read this block first
+- **Newest CI-green: `build-144` = commit `d1d0517`** (branch `feature/ui-statements-corrections`). Not device-tested. **Last owner-reported good APK: `build-142` / `2fc661e`.** Keep a JSON backup before installing build-144.
+- **Distrust:** run #143 / `08e6bc9` (red), run #141 / `efb4635` (red).
+- New: AppNetCard on Receivables, Brief (customer receivables), Today (suppliers due); dialog controller-lifecycle fix in `void_dialog.dart`; new widget tests. Details: top of IMPLEMENTATION_STATE.md.
+- **Do not:** merge into `main` without the owner's explicit approval; push to `main` to trigger CI (use workflow_dispatch on the branch).
+- **Open:** on-device look at the new cards; employee amount edit; install-over-update failure; direct WhatsApp-to-number. Rotate the token from the `cloud` project file.
+
 # Handoff — SESSION 10 (2026-12-04) — read this block first
 - **Trust / test: `build-142` = commit `2fc661e` (run #142, CI green)** on branch `feature/ui-statements-corrections`. The owner manually downloaded this APK and reported it succeeded (scope of what he tried not specified). Later commits on the branch are docs-only.
 - **Distrust:** run #141 / `efb4635` (red). Anything not marked CI-green in CHANGELOG.

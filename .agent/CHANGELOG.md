@@ -1,3 +1,6 @@
+# Session 11 — 2026-12-05 (branch feature/ui-statements-corrections)
+- AppNetCard for the headline number on Receivables, Brief (customer receivables) and Today (suppliers due; customers-owed mini metric). Tests added (`headline_cards_and_statement_ui_test.dart`). CI: run #143 (08e6bc9) RED — 2 failed tests caught a real bug: dialogs disposed TextEditingControllers while the close animation still used them. Fixed in d1d0517 (`_AmountDialog`/`_ReasonDialog` own their controllers). Run #144 (d1d0517) GREEN: analyze + tests + APK, release `build-144`, SHA-256 ccf3f6a1…20b5. Not device-tested.
+
 # Session 10 — 2026-12-04 (branch feature/ui-statements-corrections) — docs only
 - No app code changed. Recorded that the last CI-green commit is `2fc661e` (run #142, release `build-142`) and that the owner manually downloaded this APK and reported success. Updated `.agent/` handoff files and README pointer. No CI build was triggered by this session.
 

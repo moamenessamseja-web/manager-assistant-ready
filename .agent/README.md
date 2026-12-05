@@ -11,4 +11,4 @@ Read these files before making implementation changes:
 
 Do not create `DECISIONS.md` until the owner provides the UX observations and asks for it in the planned follow-up conversation.
 
-Latest successful build: commit `2fc661e` = CI run #142 = release `build-142` on branch `feature/ui-statements-corrections` (package `com.moamen.manager_assistant`, versionCode 142; APK SHA-256 `8be98d58...1318`). The owner manually downloaded this APK on 2026-12-04 and reported it succeeded (scope of his testing not specified). Commits after `2fc661e` on this branch are docs-only. Not merged into `main`. Start with [HANDOFF.md](HANDOFF.md).
+Latest successful build: commit `d1d0517` = CI run #144 = release `build-144` on branch `feature/ui-statements-corrections` (versionCode 144; APK SHA-256 `ccf3f6a1...20b5`) — CI green, **not device-tested**. Last owner-reported good APK: `build-142` / `2fc661e` (2026-12-04, scope of testing unspecified). Run #143 (`08e6bc9`) is red. Commits after `d1d0517` on this branch are docs-only. Not merged into `main`. Start with [HANDOFF.md](HANDOFF.md).

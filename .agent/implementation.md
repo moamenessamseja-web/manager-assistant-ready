@@ -7,17 +7,19 @@
 > No Dart/Flutter SDK is available to the engineering sessions, so nothing is "run locally".
 
 ## 0. Session 9 features (branch `feature/ui-statements-corrections`, code `2fc661e`, build-142)
-Last updated: 2026-12-04 (Session 10). CI = green for 2fc661e (run #142). Owner: manually downloaded the APK and reported success (no per-feature detail).
+Last updated: 2026-12-05 (Session 11). CI = green for d1d0517 (run #144, build-144); build-142 (2fc661e) is the last owner-reported good APK. Owner: manually downloaded the APK and reported success (no per-feature detail).
 
 | Item | Status | Notes |
 |---|---|---|
 | Account statements (supplier/customer) with preview, share sheet, copy | Implemented, CI green; owner-reported APK success, not individually confirmed | `statement_service.dart` (pure) + `statement_screen.dart`; direct-to-number sending not implemented |
 | Documented amount edit + void with reason (supplier purchases/payments, customer sales/payments) | Implemented, CI green; not individually confirmed on device | `AuditEntry.correctedTo`, `editAmountWithAudit`; old and new values kept |
 | Employee amount edit | Not started | employee records have void only |
-| AppNetCard (title+value+words+icon) on supplier balance, customer balance, statement closing | Implemented, CI green; not individually confirmed | not yet on brief/today/receivables |
+| AppNetCard (title+value+words+icon) on supplier balance, customer balance, statement closing | Implemented, CI green (build-142); not individually confirmed | |
+| AppNetCard on Receivables total, Brief customer receivables, Today suppliers due | Implemented, CI green (build-144, `d1d0517`); not device-tested | Today: customers-owed became a mini metric |
+| Dialog controller lifecycle (`_AmountDialog`, `_ReasonDialog`) | Implemented, CI green (build-144); fixed a defect found by a test | not device-tested |
 | Contrast fixes (accentStrong, textHint, nav label 12pt) | Implemented, CI green; not individually confirmed | |
 | Label renames (UI only) | Implemented, CI green; not individually confirmed | parser keywords untouched |
-| Widget tests for StatementScreen and the edit dialog | Not started | |
+| Widget tests for StatementScreen and the amount-edit dialog | Implemented, CI green (build-144) | void (reason) dialog and edit via real detail screens: not tested |
 | Install-over-update failure (2026-12-01) | Not diagnosed | compare package id/versionCode/signing cert |
 
 ## 1. Chat command pipeline (Phase B)

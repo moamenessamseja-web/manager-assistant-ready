@@ -1,3 +1,28 @@
+# SESSION 11 — 2026-12-05 — AppNetCard on headline numbers, widget tests, dialog controller-lifecycle fix
+
+> Branch: `feature/ui-statements-corrections` (not merged). Baseline: docs commit `627f44c` on top of `2fc661e` (build-142, owner-reported install success).
+
+## Anchors (read first)
+- **Latest CI-green code commit: `d1d0517` = run #144 = release `build-144`** (versionCode 144, APK SHA-256 `ccf3f6a1...20b5`). Verified via Actions API + release record (`target_commitish` = d1d0517). **Not device-tested.**
+- **Last owner-reported good APK: `build-142` / `2fc661e`** (Session 10). Keep a JSON backup before installing build-144 (in-place update still unverified).
+- Run #143 (`08e6bc9`) RED — do not use. Cause: my new widget test `askAmountCorrection` exposed a real defect (below); 279 passed, 2 failed.
+
+## Changed (verification: CI green for d1d0517 = analyze + tests + APK; no device check)
+- **AppNetCard on headline numbers** (words + icon, color only as emphasis): Receivables screen (total owed replaces the 2 small tiles; debtor count moved into the description; `_Tile` deleted); Brief → "مستحقات العملاء" (current outstanding card, weekly rows stay below); Today → "الخلاصة" (suppliers due as lead card; "لينا عند العملاء" became a mini metric so the grid stays 2x2 and opens ReceivablesScreen).
+- **Defect fixed (production code, `lib/screens/void_dialog.dart`):** `askAmountCorrection` and `askCorrectionReason` disposed their TextEditingControllers right after `await showDialog` returned while the dialog's exit animation was still rebuilding the field ("TextEditingController was used after being disposed"). Both dialogs now live in StatefulWidgets (`_AmountDialog`, `_ReasonDialog`) that own and dispose the controllers. Public signatures and labels unchanged. Found by the new test, not by the owner; on a device this may have been silent in release mode — not verified either way.
+- **New tests** `test/headline_cards_and_statement_ui_test.dart`: receivables headline card (empty + owed 300), StatementScreen (empty-period state, "كل الفترة" rows + closing balance, back navigation), amount-correction dialog (save disabled until changed + reason, returns value, cancel returns null).
+
+## NOT verified / open
+- No on-device visual check of the new cards (spacing/contrast/overflow on a narrow phone, nested card inside the Brief section card). Today's order changed: suppliers card first, "النواقص" and "لينا عند العملاء" in row 2.
+- `askCorrectionReason` (void dialog) has no widget test of its own; edit dialog is tested through `askAmountCorrection` only, not through the real supplier/customer screens.
+- Employee records still void-only (no amount edit). Install-over-update failure (2026-12-01) undiagnosed. Direct-to-number WhatsApp not implemented. Merge to `main` needs the owner's explicit approval.
+- Token from the project file `cloud` used again this session — owner should rotate it.
+
+## Next steps (priority order)
+1. Owner: install build-144 (after JSON backup), look at Receivables / Brief / Today, report layout problems.
+2. Widget test for the void (reason) dialog; test edit/void through the real detail screens.
+3. Employee amount edit; install-over-update diagnosis; merge decision.
+
 # SESSION 10 — 2026-12-04 — owner acceptance of build-142 (docs-only session; no code changed)
 
 > Branch: `feature/ui-statements-corrections` (not merged into `main`). Baseline for this session: HEAD `8cc1de0` (docs) on top of code commit `2fc661e`.
