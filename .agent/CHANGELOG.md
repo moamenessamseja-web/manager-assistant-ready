@@ -1,3 +1,6 @@
+# Session 13 — 2026-12-08 — docs only
+- Merged the owner's second round of feedback into `.agent/NEXT_PROMPT.md` (v2). No app code or workflow changed; no CI run triggered.
+
 # Session 12 — 2026-12-05 — docs only
 - Recorded owner feedback on build-144, the verified signing-certificate mismatch between build-142 and build-144 (cause of no in-place update), the repo-vs-brainstorm gap list, and added `.agent/NEXT_PROMPT.md`. No app code or workflow changed; no CI run triggered.
 

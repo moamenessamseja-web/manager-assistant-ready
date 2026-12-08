@@ -1,5 +1,5 @@
 # Handoff — SESSION 12 (2026-12-05) — read this block first
-- **Next task: execute `.agent/NEXT_PROMPT.md`** (owner approval of the prompt and of Phase 0 is still pending).
+- **Next task: execute `.agent/NEXT_PROMPT.md` (v2, 2026-12-08)** (owner approval of the prompt and of Phase 0 is still pending). Phase 9 (file split) is deliberately last.
 - **Known blocker for customer updates:** every CI build is signed with a different key (cert SHA-256 differs between build-142 and build-144; no signing config in the workflow). Users must uninstall to install a new build, which loses local data unless they export a JSON backup first. Fix = Phase 0 (fixed keystore via GitHub Secrets; never commit the keystore).
 - build-144 (`d1d0517`): CI green, installed manually by the owner OK. Untouched since: code is identical; only docs commits after it.
 

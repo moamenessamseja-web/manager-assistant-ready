@@ -1,3 +1,23 @@
+# SESSION 13 — 2026-12-08 — owner feedback round 2 + merged prompt v2 (docs only, no code)
+
+## Owner feedback (stated, with screenshots)
+- RTL/LTR looks wrong in places (e.g. "تعليمات الاستخدام"); wants a full time picker for "بداية اليوم التشغيلي" instead of the 6-option dropdown (0,3,4,5,6,7).
+- The Today card "اللي عليك النهارده" opens old, finished reminders and a dead screen. Wants that card turned into a **quick-action** card with 11 actions (cash sale, credit sale, pay supplier, employee advance, salary paid, expense, supplier delivery on credit, collect from customer, repay advance, other cash income, other payments).
+- Wants Suppliers + Customers merged into one Accounts screen with two tabs ("فلوس لينا" / "فلوس علينا"), modeled on a screen from another project of his ("البوابة" repo; repo name not given, not opened).
+- Wants the big files split (local_command_parser.dart, assistant_controller.dart) as the **very last** step.
+
+## Verified in code this session (no code changed)
+- `MaterialApp` has no locale / delegates / supportedLocales and `flutter_localizations` is not in pubspec; `Directionality` wraps only `home` (main.dart:103). Hypothesis (not yet tested): pushed routes, dialogs and pickers take direction from the device locale.
+- `CommitmentsListScreen` (memory_lists.dart:64-81) lists reminders of all statuses, pending first (done items included).
+- Day-start dropdown is `[0,3,4,5,6,7]` (shifts_screen.dart:302-304), key `business_day_start_hour` also read by brief_screen.dart:66 and in backup_codec.dart:50.
+- assistant_controller.dart 64KB, local_command_parser.dart 47KB.
+
+## Deliverable
+- `.agent/NEXT_PROMPT.md` replaced by **v2** (merged): Phase 0 signing, 1 RTL/locale foundation, 2 Today + quick action + commitments screen, 3 Accounts tabs, 4 shift handover (+ time picker), 5 supplier ordering, 6 receipt image/Friday, 7 identity, 8 low priority, 9 file split (last).
+
+## Not verified
+- Nothing from this round was built or tested; build-144 (`d1d0517`) is still the newest code. The RTL cause is a hypothesis until Phase 1's test and a device check.
+
 # SESSION 12 — 2026-12-05 — owner feedback on build-144 + signing root cause + next-phase prompt (docs only, no code)
 
 ## Owner report (stated)
