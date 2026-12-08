@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
-import '../models/commitment.dart';
 import '../services/storage_service.dart';
-import '../services/reminder_service.dart';
 import '../services/app_state.dart';
+import '../services/commitment_groups.dart';
 import '../design/tokens.dart';
 import '../design/app_theme.dart';
 import '../design/widgets.dart';
 import '../design/format.dart';
 import 'notification_debug_screen.dart';
-import '../services/assistant_controller.dart';
-import '../services/local_command_parser.dart';
 import 'ask_assistant.dart';
+import 'commitment_tile.dart';
 import 'memory_lists.dart';
 import 'receivables_screen.dart';
 import 'staff_screen.dart';
@@ -48,20 +46,10 @@ class _S extends State<TodayScreen> {
     final today = DateTime(now.year, now.month, now.day);
     final todayStr = today.toIso8601String().substring(0, 10);
 
-    final commitments = StorageService.commitments();
-    final overdue = commitments
-        .where((x) => x.status == 'pending' && x.dueDate.isBefore(today))
-        .toList();
-    final dueToday = commitments
-        .where((x) =>
-            x.status == 'pending' &&
-            x.dueDate.year == today.year &&
-            x.dueDate.month == today.month &&
-            x.dueDate.day == today.day)
-        .toList();
-    final upcoming = commitments
-        .where((x) => x.status == 'pending' && x.dueDate.isAfter(today))
-        .toList();
+    final groups = CommitmentGroups.of(StorageService.commitments(), now: now);
+    final overdue = groups.overdue;
+    final dueToday = groups.today;
+    final upcoming = groups.upcoming;
 
     final brokenReminders = StorageService.reminders()
         .where((r) => r.status != 'scheduled' && r.status != 'cancelled')
@@ -352,10 +340,9 @@ class _S extends State<TodayScreen> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.x4),
             sliver: SliverList(
               delegate: SliverChildBuilderDelegate(
-                (context, i) => _CommitmentTile(
+                (context, i) => CommitmentTile(
                   commitment: dueToday[i],
                   accent: AppColors.warning,
-                  isDueToday: true,
                 ),
                 childCount: dueToday.length,
               ),
@@ -407,10 +394,9 @@ class _S extends State<TodayScreen> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.x4),
             sliver: SliverList(
               delegate: SliverChildBuilderDelegate(
-                (context, i) => _CommitmentTile(
+                (context, i) => CommitmentTile(
                   commitment: overdue[i],
                   accent: AppColors.danger,
-                  isOverdue: true,
                 ),
                 childCount: overdue.length,
               ),
@@ -465,10 +451,9 @@ class _S extends State<TodayScreen> {
             ),
             sliver: SliverList(
               delegate: SliverChildBuilderDelegate(
-                (context, i) => _CommitmentTile(
+                (context, i) => CommitmentTile(
                   commitment: upcoming[i],
                   accent: AppColors.success,
-                  isUpcoming: true,
                 ),
                 childCount: upcoming.length > 3 ? 3 : upcoming.length,
               ),
@@ -694,251 +679,6 @@ class _PriorityAlert extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// Premium commitment tile
-class _CommitmentTile extends StatelessWidget {
-  final Commitment commitment;
-  final Color accent;
-  final bool isDueToday;
-  final bool isOverdue;
-  final bool isUpcoming;
-
-  const _CommitmentTile({
-    required this.commitment,
-    required this.accent,
-    this.isDueToday = false,
-    this.isOverdue = false,
-    this.isUpcoming = false,
-  });
-
-  IconData get _icon {
-    switch (commitment.type) {
-      case 'debt_to_collect':
-        return Icons.account_balance_wallet_outlined;
-      case 'debt_to_pay':
-        return Icons.payments_outlined;
-      case 'task':
-        return Icons.task_alt_outlined;
-      default:
-        return Icons.event_outlined;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final dateStr = arabicDate(commitment.dueDate);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.x2),
-      child: AppCard(
-        padding: const EdgeInsets.all(AppSpace.x3),
-        child: Row(
-          children: [
-            // Left accent bar
-            Container(
-              width: 3,
-              height: 40,
-              decoration: BoxDecoration(
-                color: accent,
-                borderRadius: BorderRadius.circular(AppRadius.full),
-              ),
-            ),
-            const SizedBox(width: AppSpace.x3),
-            // Icon
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: Icon(_icon, size: AppIconSize.md, color: accent),
-            ),
-            const SizedBox(width: AppSpace.x3),
-            // Content
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          commitment.person,
-                          style: AppText.titleMedium.copyWith(fontSize: 15),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (commitment.amount != null)
-                        Text(
-                          '${commitment.amount!.toStringAsFixed(0)} ج',
-                          style: AppText.label.copyWith(
-                            color: accent,
-                            fontSize: 13,
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          commitment.textOriginal,
-                          style: AppText.bodyMuted.copyWith(fontSize: 13),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Text(
-                        dateStr,
-                        style: AppText.caption,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            // Actions
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  icon: Icon(Icons.chat_bubble_outline,
-                      size: 20, color: AppColors.textSecondary),
-                  onPressed: () => _ask(context),
-                  tooltip: 'اسأل المساعد',
-                  visualDensity: VisualDensity.compact,
-                ),
-                IconButton(
-                  icon: Icon(Icons.snooze,
-                      size: 20, color: AppColors.textSecondary),
-                  onPressed: () => _postpone(context),
-                  tooltip: 'تأجيل',
-                  visualDensity: VisualDensity.compact,
-                ),
-                IconButton(
-                  icon: Icon(Icons.check_circle_outline,
-                      size: 20, color: AppColors.success),
-                  onPressed: () => commitment.type == 'supplier'
-                      ? _confirmReceipt(context)
-                      : _markDone(context),
-                  tooltip:
-                      commitment.type == 'supplier' ? 'تأكيد الاستلام' : 'تم',
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// «اسأل المساعد» عن هذا الكارت. للتوريد: سؤال حساب المورد الجاهز (استعلام
-  /// للقراءة فقط). لغيره: نفتح الورقة بسياق الكارت من غير ما نخترع سؤال.
-  void _ask(BuildContext context) {
-    final isSupplier = commitment.type == 'supplier';
-    showAskAssistantSheet(
-      context,
-      initialText: isSupplier ? 'حساب المورد ${commitment.person}' : '',
-      autoSend: isSupplier,
-      contextNote: 'بخصوص: ${commitment.person} — ${commitment.textOriginal}',
-    );
-  }
-
-  /// تأكيد استلام توريد متوقع: نسأل عن القيمة الفعلية (اختيارية) قبل ما نسجّل أي
-  /// حاجة. التسجيل نفسه عبر `receiveExpectedDelivery` (مرة واحدة بس).
-  Future<void> _confirmReceipt(BuildContext context) async {
-    final ctrl = TextEditingController(
-        text: commitment.amount == null
-            ? ''
-            : commitment.amount!.toStringAsFixed(0));
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('تأكيد استلام من ${commitment.person}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(commitment.textOriginal),
-            const SizedBox(height: 12),
-            TextField(
-              controller: ctrl,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'القيمة الفعلية للتوريد (جنيه) — اختياري',
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('إلغاء')),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('تأكيد الاستلام')),
-        ],
-      ),
-    );
-    final raw = ctrl.text.trim();
-    ctrl.dispose();
-    if (ok != true || !context.mounted) return;
-    double? total;
-    if (raw.isNotEmpty) {
-      total = double.tryParse(LocalCommandParser.normalize(raw));
-      if (total == null || total <= 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('اكتب القيمة أرقام فقط وأكبر من صفر.')),
-        );
-        return;
-      }
-    }
-    final reply = await AssistantController.receiveExpectedDelivery(
-        commitment.id,
-        total: total);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(reply)));
-    }
-  }
-
-  Future<void> _markDone(BuildContext context) async {
-    commitment.status = 'done';
-    await StorageService.saveCommitment(commitment);
-    for (final r in StorageService.remindersForEntity(commitment.id)) {
-      await ReminderService.cancel(r.id);
-    }
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('تم ✅'),
-          duration: Duration(seconds: 2),
-        ),
-      );
-    }
-  }
-
-  Future<void> _postpone(BuildContext context) async {
-    commitment.dueDate = commitment.dueDate.add(const Duration(days: 1));
-    commitment.remindAt = commitment.remindAt.add(const Duration(days: 1));
-    await StorageService.saveCommitment(commitment);
-    final linked = StorageService.remindersForEntity(commitment.id);
-    if (linked.isNotEmpty) {
-      final r = linked.first;
-      r.dueAt = commitment.remindAt;
-      await ReminderService.retry(r);
-    }
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('تم التأجيل 📅'),
-          duration: Duration(seconds: 2),
-        ),
-      );
-    }
   }
 }
 

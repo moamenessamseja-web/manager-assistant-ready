@@ -5,6 +5,7 @@ import '../design/tokens.dart';
 import '../design/app_theme.dart';
 import '../design/widgets.dart';
 import '../design/format.dart';
+import '../design/status_labels.dart';
 import 'staff_screen.dart';
 import 'suppliers_screen.dart';
 import 'memory_lists.dart';
@@ -354,7 +355,9 @@ class _MemoryScreenState extends State<MemoryScreen> {
     }
 
     // التذكير المرتبط بالتزام ممثل بالفعل في السجل؛ لا نعرض نفس الحدث مرتين.
+    // تذكير القاعدة المتكررة (مثل إيجار) قاعدة مش نشاط: مكانه «القواعد».
     for (final r in reminders.where((r) =>
+        r.relatedEntityType != 'rule' &&
         !(r.relatedEntityType == 'commitment' &&
             commitmentIds.contains(r.relatedEntityId)))) {
       activities.add(_Activity(
@@ -365,7 +368,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
         title: r.title,
         subtitle: r.body,
         date: r.dueAt,
-        badge: r.status,
+        badge: reminderStatusAr(r.status, r.enabled),
         badgeKind: BadgeKind.info,
       ));
     }

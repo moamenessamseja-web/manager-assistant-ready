@@ -13,6 +13,7 @@ import '../design/tokens.dart';
 import '../design/app_theme.dart';
 import '../services/app_state.dart';
 import '../services/storage_service.dart';
+import '../design/brand.dart';
 import '../design/strings.dart';
 import 'instructions_screen.dart';
 import 'shortages_screen.dart';
@@ -285,7 +286,7 @@ class _MainShellState extends State<MainShell> {
                 ),
               ),
               child: Text(
-                'مساعد الإدارة v1.0',
+                AppBrand.signature,
                 style: AppText.caption,
                 textAlign: TextAlign.center,
               ),
