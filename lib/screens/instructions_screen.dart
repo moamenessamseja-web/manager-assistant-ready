@@ -106,7 +106,17 @@ class InstructionsScreen extends StatelessWidget {
                   for (final line in s.lines)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Text('• $line'),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 1),
+                            child: Text('•'),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(line)),
+                        ],
+                      ),
                     ),
                 ],
               ),

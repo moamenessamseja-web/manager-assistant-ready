@@ -13,8 +13,7 @@ import 'services/app_error_service.dart';
 import 'services/chat_history_service.dart';
 import 'services/cafe_profile_service.dart';
 import 'screens/main_shell.dart';
-import 'design/app_theme.dart';
-import 'design/strings.dart';
+import 'app_shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -89,18 +88,14 @@ class ManagerApp extends StatelessWidget {
   @override
   Widget build(BuildContext c) => ListenableBuilder(
         listenable: AppState.instance,
-        builder: (context, _) => MaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: L.t('app_title'),
-          theme: AppTheme.light(),
-          darkTheme: AppTheme.dark(),
-          // الثيم واللغة محفوظان محليًا (To Accio §6)؛ تغييرهما يستدعي
-          // AppState.notify() من شاشة الإعدادات فيُعاد بناء MaterialApp.
+        // الثيم واللغة محفوظان محليًا (To Accio §6)؛ تغييرهما يستدعي
+        // AppState.notify() من شاشة الإعدادات فيُعاد بناء MaterialApp.
+        // ملحوظة مهمة: من غير const هنا، MainShell مش هيتبني تاني لما
+        // AppState يبعت إشعار — Flutter بيتجاهل إعادة بناء الـconst
+        // widgets تمامًا حتى لو الأب اتبنى من جديد.
+        builder: (context, _) => buildManagerMaterialApp(
           themeMode: SettingsService.themeMode,
-          // ملحوظة مهمة: من غير const هنا، MainShell مش هيتبني تاني لما
-          // AppState يبعت إشعار — Flutter بيتجاهل إعادة بناء الـconst
-          // widgets تمامًا حتى لو الأب اتبنى من جديد.
-          home: Directionality(textDirection: L.direction, child: MainShell()),
+          home: MainShell(),
         ),
       );
 }
