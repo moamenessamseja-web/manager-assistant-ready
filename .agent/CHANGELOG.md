@@ -1,3 +1,6 @@
+# Session 14 — 2026-12-08 (branch feature/ui-statements-corrections)
+- Phase 1: app-wide RTL/locale (`buildManagerMaterialApp`, delegates, builder-level Directionality, `flutter_localizations`), `AppSemantic` tokens (not applied yet), instructions-screen bullets as widgets, new tests. CI run #145 (`f013195`) GREEN: analyze + tests + APK, release `build-145`, SHA-256 c8e4789e…d78f. Not device-tested.
+
 # Session 13 — 2026-12-08 — docs only
 - Merged the owner's second round of feedback into `.agent/NEXT_PROMPT.md` (v2). No app code or workflow changed; no CI run triggered.
 

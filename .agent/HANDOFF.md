@@ -1,3 +1,8 @@
+# Handoff — SESSION 14 (2026-12-08) — read this block first
+- **Newest CI-green: `build-145` = `f013195`** (Phase 1 done, not device-tested). Phase 2 is next; Phase 0 (signing) is handled by the owner with another Claude session (GitHub Secrets) — do not touch the workflow signing without his go-ahead.
+- Phase 1 changed app-wide direction handling (`lib/app_shell.dart`). If anything looks mirrored or odd on a device, start there. `AppSemantic` exists but is unused until Phase 2.
+- The owner asked NOT to read his other repos (Flutter-App-Template, Flutter-Android-Build) for now: they are large and burn the quota.
+
 # Handoff — SESSION 12 (2026-12-05) — read this block first
 - **Next task: execute `.agent/NEXT_PROMPT.md` (v2, 2026-12-08)** (owner approval of the prompt and of Phase 0 is still pending). Phase 9 (file split) is deliberately last.
 - **Known blocker for customer updates:** every CI build is signed with a different key (cert SHA-256 differs between build-142 and build-144; no signing config in the workflow). Users must uninstall to install a new build, which loses local data unless they export a JSON backup first. Fix = Phase 0 (fixed keystore via GitHub Secrets; never commit the keystore).

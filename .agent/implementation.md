@@ -22,6 +22,14 @@ Last updated: 2026-12-05 (Session 11). CI = green for d1d0517 (run #144, build-1
 | Widget tests for StatementScreen and the amount-edit dialog | Implemented, CI green (build-144) | void (reason) dialog and edit via real detail screens: not tested |
 | Install-over-update failure | Root cause found (signing cert differs per CI build, verified on builds 142 vs 144); **fix not implemented** | Phase 0 of `.agent/NEXT_PROMPT.md`; on-device error text still not seen |
 
+## 0b. Phase 1 (2026-12-08, code `f013195`, build-145)
+| Item | Status | Notes |
+|---|---|---|
+| App-wide locale/direction (`buildManagerMaterialApp`) | Implemented, CI green; not device-tested | tests use an English device locale |
+| `AppSemantic` tokens | Defined, tested for uniqueness; **not applied to screens** | Phase 2 |
+| Instructions screen bullets as widgets | Implemented, CI green; not device-tested | |
+| Time picker Arabic labels (ص/م) | Verified in a test only | used by Phase 4 (day-start picker) |
+
 ## 1. Chat command pipeline (Phase B)
 Flow: text/voice → `AssistantController.handle` → pending-clarification resume → `LocalCommandParser.parse`
 → (optional) Gemini → `_runLocal` (ambiguity → missing-fields → dispatch) → existing business operations.

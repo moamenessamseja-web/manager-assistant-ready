@@ -1,3 +1,25 @@
+# SESSION 14 — 2026-12-08 — Phase 1 (RTL/locale foundation + AppSemantic tokens)
+
+## Anchors
+- **Newest CI-green code commit: `f013195` = run #145 = release `build-145`** (versionCode 145, APK SHA-256 `c8e4789e…d78f`). Verified via Actions API + release record (`target_commitish` = f013195). **Not device-tested.**
+- build-144 (`d1d0517`): CI green, installed manually by the owner OK. build-142 (`2fc661e`): earlier owner-reported good APK.
+- Docs-only commits after `f013195` may exist; they change no code.
+
+## Done (Phase 1 of NEXT_PROMPT.md; CI = analyze + tests green)
+- `lib/app_shell.dart` → `buildManagerMaterialApp()`: `locale: L.locale`, `supportedLocales [ar, en]`, Material/Widgets/Cupertino delegates, and a `builder`-level `Directionality(L.direction)` above the Navigator. `main.dart` now calls it (the old `home: Directionality(...)` is gone). `flutter_localizations` added to `pubspec.yaml`.
+- `lib/design/semantic.dart` → `AppSemantic` / `AppMeaning` (owedToUs, weOwe, overdue, settled, attention): color + icon + word. **Defined only; not applied to any screen yet** (Phase 2).
+- `instructions_screen.dart`: the bullet is its own widget in a `Row` instead of `'• '` inside the string.
+- `test/rtl_locale_semantic_test.dart`: with an **English device locale**, direction is RTL on the home screen, a pushed route, a dialog and a bottom sheet; app language `en` gives LTR; `MaterialLocalizations` gives ص/م; `showTimePicker` opens; the instructions screen is RTL with a separate bullet widget; AppSemantic entries are unique (color+icon pair and word).
+
+## Verified / not verified
+- Verified (CI): the tests above pass on the new code. **Not demonstrated:** that they FAIL on the old code (I did not run a red baseline); the RTL cause is still a code-reading hypothesis, now with a passing fix. Not verified on a device: whether "تعليمات الاستخدام" and the dialogs now look right, any Arabic-Indic digits/AM-PM side effects of the new locale in pickers or date formats, and the first build resolving `flutter_localizations` (it did resolve in CI).
+- Skipped on purpose: Phase 1 item 4 (visual reference from the owner's other repos); the owner asked that those repos not be read for now.
+- AppSemantic caveat: `weOwe` (gold `accentStrong`) and `attention` (`warning`) are close in color; they differ by icon and word only. Owner to review on a device.
+
+## Next steps
+1. Owner installs `build-145` (after a JSON backup; in-place update still fails until Phase 0) and checks: تعليمات الاستخدام, dialogs, sheets, anything that now looks different.
+2. Phase 2 (Today + quick-action card + commitments screen) and Phase 0 (fixed signing key; the owner and another Claude session will handle the GitHub Secrets).
+
 # SESSION 13 — 2026-12-08 — owner feedback round 2 + merged prompt v2 (docs only, no code)
 
 ## Owner feedback (stated, with screenshots)
