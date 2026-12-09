@@ -3,14 +3,14 @@ import 'chat_screen.dart';
 import 'today_screen.dart';
 import 'memory_screen.dart';
 import 'staff_screen.dart';
-import 'suppliers_screen.dart';
 import 'rules_screen.dart';
 import 'brief_screen.dart';
-import 'receivables_screen.dart';
+import 'accounts_screen.dart';
 import 'settings_screen.dart';
 import 'notification_debug_screen.dart';
 import '../design/tokens.dart';
 import '../design/app_theme.dart';
+import '../services/app_nav.dart';
 import '../services/app_state.dart';
 import '../services/storage_service.dart';
 import '../design/brand.dart';
@@ -23,7 +23,7 @@ import 'audit_log_screen.dart';
 import 'cafe_logo_image.dart';
 import '../services/cafe_profile_service.dart';
 
-/// Premium Main Shell — 6-tab bottom navigation
+/// Premium Main Shell — 5-tab bottom navigation (الموردين دخلوا في «الحسابات»)
 /// يستمع لـ AppState عشان يبني كل الشاشات من جديد بأحدث بيانات
 /// عند أي تعديل — بدون ما المستخدم يقفل التطبيق.
 class MainShell extends StatefulWidget {
@@ -35,24 +35,35 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _index = 0;
+  int _seenNavSerial = AppNav.instance.tabSerial;
 
   @override
   void initState() {
     super.initState();
     AppState.instance.addListener(_onAppStateChanged);
+    AppNav.instance.addListener(_onNav);
   }
 
   @override
   void dispose() {
+    AppNav.instance.removeListener(_onNav);
     AppState.instance.removeListener(_onAppStateChanged);
     super.dispose();
+  }
+
+  /// deep link من أي شاشة (مثل كروت «لك برّه» / «عليك» في Today).
+  void _onNav() {
+    final nav = AppNav.instance;
+    if (nav.tabSerial == _seenNavSerial) return;
+    _seenNavSerial = nav.tabSerial;
+    if (mounted) setState(() => _index = nav.tab.index);
   }
 
   void _onAppStateChanged() {
     if (mounted) setState(() {});
   }
 
-  // Tab destinations — 6 screens (تُترجم حسب اللغة المختارة §6)
+  // Tab destinations — 5 screens بنفس ترتيب MainTab (تُترجم حسب اللغة §6)
   List<(String, IconData, IconData, IconData)> get _destinations => [
         (L.t('nav_today'), Icons.today_outlined, Icons.today, Icons.today),
         (
@@ -74,12 +85,6 @@ class _MainShellState extends State<MainShell> {
           Icons.request_quote
         ),
         (L.t('nav_staff'), Icons.people_outline, Icons.people, Icons.people),
-        (
-          L.t('nav_suppliers'),
-          Icons.local_shipping_outlined,
-          Icons.local_shipping,
-          Icons.local_shipping
-        ),
       ];
 
   // Secondary screens (from drawer)
@@ -110,9 +115,8 @@ class _MainShellState extends State<MainShell> {
       TodayScreen(key: const ValueKey('tab-today')),
       ChatScreen(key: const ValueKey('tab-chat')),
       MemoryScreen(key: const ValueKey('tab-memory')),
-      ReceivablesScreen(key: const ValueKey('tab-receivables')),
+      AccountsScreen(key: const ValueKey('tab-accounts')),
       StaffScreen(key: const ValueKey('tab-staff')),
-      SuppliersScreen(key: const ValueKey('tab-suppliers')),
     ];
 
     return Scaffold(
@@ -143,9 +147,6 @@ class _MainShellState extends State<MainShell> {
         break;
       case 4:
         title = 'الموظفين';
-        break;
-      case 5:
-        title = 'الموردين';
         break;
       default:
         title = CafeProfileService.displayName;
@@ -311,7 +312,7 @@ class _MainShellState extends State<MainShell> {
           height: 64,
           child: Row(
             children: [
-              for (var i = 0; i < 6; i++)
+              for (var i = 0; i < _destinations.length; i++)
                 Expanded(
                   child: _NavItem(
                     label: _destinations[i].$1,

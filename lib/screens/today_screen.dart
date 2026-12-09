@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
+import '../services/app_nav.dart';
 import '../services/app_state.dart';
 import '../services/commitment_groups.dart';
 import '../design/tokens.dart';
@@ -13,9 +14,7 @@ import 'commitment_tile.dart';
 import 'memory_lists.dart';
 import 'quick_actions.dart';
 import 'shift_card.dart';
-import 'receivables_screen.dart';
 import 'staff_screen.dart';
-import 'suppliers_screen.dart';
 import 'shortages_screen.dart';
 
 /// اليوم — Premium Operational Dashboard
@@ -228,7 +227,7 @@ class _S extends State<TodayScreen> {
                     Expanded(
                       child: _MiniMetric(
                         label: AppSemantic.of(AppMeaning.owedToUs).word,
-                        onTap: () => _open(context, const ReceivablesScreen()),
+                        onTap: () => AppNav.instance.openAccounts(AccountsTab.owedToUs),
                         value: money(customersOwed),
                         icon: customersOwed > 0.005
                             ? AppSemantic.of(AppMeaning.owedToUs).icon
@@ -242,7 +241,7 @@ class _S extends State<TodayScreen> {
                     Expanded(
                       child: _MiniMetric(
                         label: AppSemantic.of(AppMeaning.weOwe).word,
-                        onTap: () => _open(context, const SuppliersScreen()),
+                        onTap: () => AppNav.instance.openAccounts(AccountsTab.weOwe),
                         value: money(suppliersDue),
                         icon: suppliersDue > 0.005
                             ? AppSemantic.of(AppMeaning.weOwe).icon

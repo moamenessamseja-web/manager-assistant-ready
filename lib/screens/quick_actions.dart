@@ -3,14 +3,12 @@ import '../design/app_theme.dart';
 import '../design/format.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
+import '../services/app_nav.dart';
 import '../services/storage_service.dart';
 import 'customer_details_screen.dart';
 import 'employee_details_screen.dart';
-import 'receivables_screen.dart';
 import 'shifts_screen.dart';
-import 'staff_screen.dart';
 import 'supplier_details_screen.dart';
-import 'suppliers_screen.dart';
 
 /// «الإجراء السريع»: 9 إجراءات بترتيب المالك. «رد سلفة» بيتم من صفحة الموظف
 /// (حذف السلفة بسبب ← سجل التصحيحات)، و«مدفوعات أخرى» اتشالت بقرار المالك.
@@ -209,8 +207,8 @@ Future<void> _offerScreen(BuildContext context,
     {required String title,
     required String message,
     required String openLabel,
-    required Widget Function() screen}) async {
-  final open = await showDialog<bool>(
+    required VoidCallback open}) async {
+  final goOpen = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),
@@ -224,8 +222,8 @@ Future<void> _offerScreen(BuildContext context,
       ],
     ),
   );
-  if (open != true || !context.mounted) return;
-  await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen()));
+  if (goOpen != true || !context.mounted) return;
+  open();
 }
 
 Future<void> _shiftEntry(BuildContext context, ShiftQuickEntry kind) async {
@@ -236,7 +234,8 @@ Future<void> _shiftEntry(BuildContext context, ShiftQuickEntry kind) async {
     message: 'البيع النقدي والدخل والمصروف النقدي بيتسجلوا على شيفت مفتوح. '
         'افتح شيفت الأول وبعدين سجّل.',
     openLabel: 'افتح شاشة الشيفت',
-    screen: () => const ShiftsScreen(),
+    open: () => Navigator.push(
+        context, MaterialPageRoute<void>(builder: (_) => const ShiftsScreen())),
   );
 }
 
@@ -282,7 +281,7 @@ Future<void> _withCustomer(BuildContext context, String title,
         title: 'مفيش عملاء لسه',
         message: 'ضيف العميل من شاشة «الحسابات» الأول.',
         openLabel: 'افتح الحسابات',
-        screen: () => const ReceivablesScreen());
+        open: () => AppNav.instance.openAccounts(AccountsTab.owedToUs));
   }
   final id = await _pick<String>(context, title, [
     for (final c in customers)
@@ -302,7 +301,7 @@ Future<void> _withSupplier(BuildContext context, String title,
         title: 'مفيش موردين لسه',
         message: 'ضيف المورد من شاشة «الموردين» الأول.',
         openLabel: 'افتح الموردين',
-        screen: () => const SuppliersScreen());
+        open: () => AppNav.instance.openAccounts(AccountsTab.weOwe));
   }
   final picked = await _pick<String>(context, title, [
     for (final s in suppliers)
@@ -328,7 +327,7 @@ Future<void> _withEmployee(BuildContext context, String title,
         title: 'مفيش موظفين لسه',
         message: 'ضيف الموظف من شاشة «الموظفين» الأول.',
         openLabel: 'افتح الموظفين',
-        screen: () => const StaffScreen());
+        open: () => AppNav.instance.openTab(MainTab.staff));
   }
   final picked = await _pick<String>(
       context, title, [for (final e in employees) _PickItem(e.name, null, e.id)]);
