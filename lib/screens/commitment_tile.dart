@@ -72,15 +72,25 @@ class CommitmentTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  // عمود بدل صفوف: في عرض ضيق وخط مكبّر الاسم والنص والتاريخ لازم
+                  // ينزلوا تحت بعض، مش يتزاحموا في صف واحد ويعمل overflow.
+                  Text(
+                    commitment.person,
+                    style: AppText.titleMedium.copyWith(fontSize: 15),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    commitment.textOriginal,
+                    style: AppText.bodyMuted.copyWith(fontSize: 13),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Wrap(
+                    spacing: AppSpace.x2,
                     children: [
-                      Expanded(
-                        child: Text(
-                          commitment.person,
-                          style: AppText.titleMedium.copyWith(fontSize: 15),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
                       if (commitment.amount != null)
                         Text(
                           '${commitment.amount!.toStringAsFixed(0)} ج',
@@ -89,22 +99,7 @@ class CommitmentTile extends StatelessWidget {
                             fontSize: 13,
                           ),
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          commitment.textOriginal,
-                          style: AppText.bodyMuted.copyWith(fontSize: 13),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Text(
-                        dateStr,
-                        style: AppText.caption,
-                      ),
+                      Text(dateStr, style: AppText.caption),
                     ],
                   ),
                 ],

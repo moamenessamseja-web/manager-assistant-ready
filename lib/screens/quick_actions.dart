@@ -281,18 +281,22 @@ Future<T?> _pick<T>(
   return showAppBottomSheet<T>(
     context: context,
     title: title,
-    body: Builder(
-      builder: (ctx) => ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.only(bottom: AppSpace.x4),
-        children: [
-          for (final i in items)
-            ListTile(
-              title: Text(i.title),
-              subtitle: i.subtitle == null ? null : Text(i.subtitle!),
-              onTap: () => Navigator.pop(ctx, i.value),
-            ),
-        ],
+    // Material شفاف فوق الـListTile: خلفية الـbottom sheet ملوّنة وبتخفي الـsplash.
+    body: Material(
+      type: MaterialType.transparency,
+      child: Builder(
+        builder: (ctx) => ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.only(bottom: AppSpace.x4),
+          children: [
+            for (final i in items)
+              ListTile(
+                title: Text(i.title),
+                subtitle: i.subtitle == null ? null : Text(i.subtitle!),
+                onTap: () => Navigator.pop(ctx, i.value),
+              ),
+          ],
+        ),
       ),
     ),
   );
