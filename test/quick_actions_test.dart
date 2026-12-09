@@ -48,9 +48,9 @@ void main() {
     await StorageService.init();
   });
 
-  test('الـ11 إجراء كلهم موجودين مرة واحدة بترتيب المالك', () {
-    expect(kQuickActions.length, 11);
-    expect(kQuickActions.map((x) => x.action).toSet().length, 11);
+  test('الـ9 إجراءات كلهم موجودين مرة واحدة بترتيب المالك', () {
+    expect(kQuickActions.length, 9);
+    expect(kQuickActions.map((x) => x.action).toSet().length, 9);
     expect(kQuickActions.map((x) => x.action).toSet(), QuickAction.values.toSet());
     expect(kQuickActions.map((x) => x.label).toList(), [
       'بيع نقدي',
@@ -61,13 +61,11 @@ void main() {
       'مصروف',
       'توريد من مورد بالآجل',
       'تحصيل من عميل',
-      'رد سلفة',
       'إيراد نقدي آخر',
-      'مدفوعات أخرى',
     ]);
   });
 
-  testWidgets('الشبكة بتعرض الـ11 إجراء من غير overflow (360dp وخط 1.3×)', (tester) async {
+  testWidgets('الشبكة بتعرض الـ9 إجراءات من غير overflow (360dp وخط 1.3×)', (tester) async {
     screenSize(tester, width: 360);
     await tester.pumpWidget(host(textScale: 1.3));
     await openSheet(tester);
@@ -103,27 +101,6 @@ void main() {
       await tester.tapAt(const Offset(5, 5)); // إغلاق النموذج
       await tester.pumpAndSettle();
     }
-  });
-
-  testWidgets('رد سلفة ومدفوعات أخرى: شرح صريح إن مفيش نموذج، من غير تسجيل', (tester) async {
-    screenSize(tester);
-    await tester.runAsync(() => StorageService.saveEmployee(Employee(
-        id: 'e1', name: 'عادل', role: 'ويتر', startDate: DateTime(2026, 1, 1), salaryMonthly: 3000)));
-    await tester.pumpWidget(host());
-
-    await openSheet(tester);
-    await choose(tester, QuickAction.advanceRepayment);
-    expect(find.textContaining('لسه ملوش نموذج تسجيل'), findsOneWidget);
-    await tester.tap(find.text('تمام'));
-    await tester.pumpAndSettle();
-
-    await openSheet(tester);
-    await choose(tester, QuickAction.otherPayments);
-    expect(find.textContaining('لسه ملهاش نموذج مستقل'), findsOneWidget);
-
-    final e = StorageService.employees().single;
-    expect(e.advances, isEmpty);
-    expect(e.payments, isEmpty);
   });
 
   testWidgets('مفيش عملاء/موردين/موظفين: رسالة بدل شاشة فاضية', (tester) async {

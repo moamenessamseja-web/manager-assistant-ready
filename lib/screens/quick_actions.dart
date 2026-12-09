@@ -12,9 +12,11 @@ import 'staff_screen.dart';
 import 'supplier_details_screen.dart';
 import 'suppliers_screen.dart';
 
-/// «الإجراء السريع»: 11 إجراء بترتيب المالك. **مفيش منطق مالي جديد هنا**: كل
-/// إجراء بيفتح نموذج الإدخال اليدوي الموجود فعلًا (شاشة الشيفت / العميل /
-/// المورد / الموظف)، والحفظ بيتم هناك بنفس قواعده.
+/// «الإجراء السريع»: 9 إجراءات بترتيب المالك. «رد سلفة» بيتم من صفحة الموظف
+/// (حذف السلفة بسبب ← سجل التصحيحات)، و«مدفوعات أخرى» اتشالت بقرار المالك.
+///
+/// **مفيش منطق مالي جديد هنا**: كل إجراء بيفتح نموذج الإدخال اليدوي الموجود
+/// فعلًا (شاشة الشيفت / العميل / المورد / الموظف)، والحفظ بيتم هناك بنفس قواعده.
 enum QuickAction {
   cashSale,
   creditSale,
@@ -24,9 +26,7 @@ enum QuickAction {
   expense,
   supplierCreditPurchase,
   collectFromCustomer,
-  advanceRepayment,
   otherIncome,
-  otherPayments,
 }
 
 class QuickActionInfo {
@@ -46,9 +46,7 @@ const List<QuickActionInfo> kQuickActions = [
   QuickActionInfo(QuickAction.supplierCreditPurchase, 'توريد من مورد بالآجل',
       Icons.inventory_2_outlined),
   QuickActionInfo(QuickAction.collectFromCustomer, 'تحصيل من عميل', Icons.savings_outlined),
-  QuickActionInfo(QuickAction.advanceRepayment, 'رد سلفة', Icons.undo),
   QuickActionInfo(QuickAction.otherIncome, 'إيراد نقدي آخر', Icons.add_card_outlined),
-  QuickActionInfo(QuickAction.otherPayments, 'مدفوعات أخرى', Icons.payments_outlined),
 ];
 
 /// الكارت اللي في «اليوم»: بيفتح شبكة الإجراءات.
@@ -204,35 +202,8 @@ Future<void> runQuickAction(BuildContext context, QuickAction action) async {
     case QuickAction.salaryPaid:
       return _withEmployee(
           context, 'راتب مدفوع لمين؟', EmployeeQuickAction.salaryPayment);
-    case QuickAction.advanceRepayment:
-      return _info(
-        context,
-        'رد السلفة',
-        'رد السلفة لسه ملوش نموذج تسجيل. لازم نقرر معناه المالي الأول '
-            '(فلوس بتدخل الدرج ولا خصم من المرتب) عشان ما نغيّرش حسابات قائمة.',
-      );
-    case QuickAction.otherPayments:
-      return _info(
-        context,
-        'مدفوعات أخرى',
-        'المدفوعات الأخرى لسه ملهاش نموذج مستقل. الموجود دلوقتي «مصروف». '
-            'لازم نقرر هي نفس المصروف ولا نوع تاني قبل ما نضيفها.',
-      );
   }
 }
-
-Future<void> _info(BuildContext context, String title, String message) =>
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('تمام')),
-        ],
-      ),
-    );
 
 Future<void> _offerScreen(BuildContext context,
     {required String title,
