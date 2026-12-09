@@ -30,6 +30,19 @@ Last updated: 2026-12-05 (Session 11). CI = green for d1d0517 (run #144, build-1
 | Instructions screen bullets as widgets | Implemented, CI green; not device-tested | |
 | Time picker Arabic labels (ص/م) | Verified in a test only | used by Phase 4 (day-start picker) |
 
+## 0c. Phase 2 (2026-12-09, code `95d3685`, build-148)
+| Item | Status | Notes |
+|---|---|---|
+| Commitments screen: pending sections + history + action buttons | Implemented, CI green (build-148); not device-tested | shares `CommitmentGroups` with Today |
+| Arabic status labels everywhere (reminders/commitments) | Implemented, CI green (build-148); not device-tested | `status_labels.dart` |
+| Recurring-rule reminder removed from recent activity | Implemented, CI green (build-148); not device-tested | owner to confirm no other place wanted |
+| Drawer signature (`AppBrand.signature`) | Implemented, CI green (build-148); not device-tested | |
+| Quick-action card + 9 working actions | Implemented, CI green (build-148); not device-tested | route to existing forms |
+| Quick actions رد سلفة / مدفوعات أخرى | Blocked — needs owner decision | explanation dialogs only |
+| Shift status card on Today | Implemented, CI green (build-148); not device-tested | `ShiftCardState` pure + tests |
+| Money-first equal cards with AppSemantic on Today | Implemented, CI green (build-148); not device-tested | other screens not yet |
+| AppSemantic + smaller cards on Ledger / Receivables / supplier / customer | Not started | rest of Phase 2 item 6 |
+
 ## 1. Chat command pipeline (Phase B)
 Flow: text/voice → `AssistantController.handle` → pending-clarification resume → `LocalCommandParser.parse`
 → (optional) Gemini → `_runLocal` (ambiguity → missing-fields → dispatch) → existing business operations.

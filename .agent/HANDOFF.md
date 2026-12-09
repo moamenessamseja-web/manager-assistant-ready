@@ -1,3 +1,9 @@
+# Handoff — SESSION 15 (2026-12-09) — read this block first
+- **Trust: `build-145` = `f013195`** (owner installed, said excellent). Phase 2 code is on the branch (`95d3685` at time of writing); runs #146/#147 were RED (causes in IMPLEMENTATION_STATE) — do not use them. **Newest CI-green: `build-148` = `95d3685` (not device-tested)** — this is the one for the owner to install (JSON backup first).
+- Phase 2 = commitments screen, quick-action card, shift card, money-first Today. Two quick actions (رد سلفة، مدفوعات أخرى) are deliberately placeholders until the owner decides their financial meaning.
+- Do not: merge to `main`; touch workflow signing (Phase 0 is with the owner); invent financial logic in quick actions.
+- Token in project file `cloud`: used only via a transient header; owner should revoke/rotate it.
+
 # Handoff — SESSION 14 (2026-12-08) — read this block first
 - **Newest CI-green: `build-145` = `f013195`** (Phase 1 done, not device-tested). Phase 2 is next; Phase 0 (signing) is handled by the owner with another Claude session (GitHub Secrets) — do not touch the workflow signing without his go-ahead.
 - Phase 1 changed app-wide direction handling (`lib/app_shell.dart`). If anything looks mirrored or odd on a device, start there. `AppSemantic` exists but is unused until Phase 2.

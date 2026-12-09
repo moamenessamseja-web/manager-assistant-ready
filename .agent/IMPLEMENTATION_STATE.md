@@ -1,3 +1,37 @@
+# SESSION 15 — 2026-12-09 — Phase 2 (Today + quick action + commitments)
+
+## Anchors
+- Owner installed `build-145` (`f013195`) manually and said everything was excellent (owner-reported, no screen-by-screen detail) -> Phase 2 started.
+- Newest CI-green code commit: **`95d3685` = run #148 = release `build-148`** (versionCode 148, APK SHA-256 `971c59ae…a3c1`; release `target_commitish` = 95d3685, analyze + tests passed). **Not device-tested.** Last owner-confirmed: `build-145` / `f013195`.
+- CI log this session: #146 (`826c816`) RED — `commitment_tile.dart` missed the `app_theme.dart` import (AppText). #147 (`a46e8f2`) RED — analyze OK, 4 widget tests failed: tile overflow at 360dp x 1.3 (real bug), ListTile inside colored bottom sheet (picker). #148 (`95d3685`) = fixes + Phase 2c: **GREEN** (checked via Actions API + release record).
+
+## Done (code in branch, commits 826c816 / fed2b49 / a46e8f2 / 8087fde / 95d3685)
+- 2a: `CommitmentGroups` (pure; overdue / today / upcoming / history; fixes today's items being counted in "upcoming" too; postpone uses calendar-day math). `CommitmentTile` extracted from today_screen (same actions). `CommitmentsListScreen` = pending only in sections, history behind a button, empty state "مفيش حاجة عليك النهارده", counts equal Today's. `status_labels.dart` (`reminderStatusAr`, `commitmentStatusAr`) — no raw status text; rule reminders (`relatedEntityType == 'rule'`) removed from recent activity. Drawer footer = `AppBrand.signature` (`By moamenessam.seja@gmail.com`).
+- 2b: `quick_actions.dart` — card + sheet with the owner's 11 actions. No new financial logic: shift entries via `openShiftEntryForm`, customers via `showCustomerSaleSheet/PaymentSheet`, suppliers/employees via `initialAction` on their detail screens (post-frame, existing forms). No open shift -> dialog + offer to open the shifts screen.
+- 2c: `ShiftCardState` (pure) + `ShiftStatusCard` (open -> close shift; none -> open shift; closed-not-consolidated -> open shift / close day; opens the existing forms via `openStartShiftForm/openCloseShiftForm`). Today: money-first, equal-size "لك برّه" / "عليك" (AppSemantic), duplicate money badges removed.
+
+## Quick-action inventory (Step 1 of the phase)
+| Action | Existing entry point | Financial effect (unchanged) |
+|---|---|---|
+| بيع نقدي | shifts `_CashSalesForm` (open shift) | shift cash sales |
+| إيراد نقدي آخر / مصروف | shifts `_EntryForm` income/expense (open shift) | shift cash in/out |
+| بيع آجل / تحصيل من عميل | customer `_SaleForm` / `_PaymentForm` | customer receivable |
+| سداد لمورد / توريد بالآجل | supplier `_addPayment` / `_addPurchase` | supplier payable |
+| سلفة لعامل / راتب مدفوع | employee `_addAdvance` / `_addPayment` | advances / payments |
+| **رد سلفة** | **none** (no model, no form) | GAP — needs owner decision |
+| **مدفوعات أخرى** | **none** (only "مصروف نقدي" exists) | GAP — needs owner decision |
+
+## Verified / not verified
+- Verified (CI #148): analyze + all tests, including the new widget tests for commitments, quick actions, Today (360dp x 1.3 text scale, no overflow), and the pure shift-card logic. The two red runs were diagnosed from the real logs.
+- NOT verified: anything on a device; the two gap actions are explanation dialogs that record nothing (tested).
+- Not done in Phase 2 yet: item 5 confirmation (recurring rule only under "القواعد"), AppSemantic on Ledger/Receivables/supplier-customer screens, shrinking cards there; commitments section colors on Today still use raw colors (upcoming = green).
+
+## Open decisions for the owner
+1. رد سلفة: cash into the drawer, or deduction from salary? 2. مدفوعات أخرى: same as "مصروف نقدي" or a separate type? 3. Is the recurring rule wanted anywhere besides "القواعد"?
+
+## Next steps
+1. Read #148; if red read the log, fix root cause. 2. Owner installs the green build (JSON backup first) and judges Today/quick action. 3. Phase 3 (Accounts tabs) after owner confirms Phase 2.
+
 # SESSION 14 — 2026-12-08 — Phase 1 (RTL/locale foundation + AppSemantic tokens)
 
 ## Anchors
