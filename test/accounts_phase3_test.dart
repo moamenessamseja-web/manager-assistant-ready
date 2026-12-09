@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manager_assistant/app_shell.dart';
 import 'package:manager_assistant/design/semantic.dart';
@@ -136,6 +137,12 @@ void main() {
   group('الشيل (5 تبويبات)', () {
     testWidgets('مفيش تبويب «الموردين» تحت، وكارت «عليك» بيفتح تبويب فلوس علينا', (tester) async {
       screenSize(tester);
+      // الشيل بيبني شاشة الشات كمان، وهي بتهيّئ plugin الصوت؛ في الاختبار مفيش
+      // implementation فنرجّع «مش متاح» بدل MissingPluginException.
+      const stt = MethodChannel('plugin.csdcorp.com/speech_to_text');
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(stt, (call) async => false);
+      addTearDown(() => messenger.setMockMethodCallHandler(stt, null));
       await tester.runAsync(() => StorageService.saveSupplier(
           Supplier(id: 'm1', name: 'مورد البن', itemType: 'بن', totalOwed: 8800)));
       await tester.pumpWidget(app(const MainShell()));
