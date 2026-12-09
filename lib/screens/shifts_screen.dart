@@ -656,3 +656,23 @@ bool openShiftEntryForm(BuildContext context, ShiftQuickEntry kind) {
   showFormSheet<void>(context, form);
   return true;
 }
+
+/// يفتح نموذج «فتح شيفت» الموجود (نفس اللي في شاشة الشيفتات).
+void openStartShiftForm(BuildContext context) {
+  final hour = StorageService.prefs.getInt('business_day_start_hour') ??
+      ClosingService.defaultDayStartHour;
+  showFormSheet<void>(context, _StartForm(startHour: hour));
+}
+
+/// يفتح نموذج «إقفال الشيفت» الموجود للشيفت المفتوح. false لو مفيش شيفت مفتوح.
+bool openCloseShiftForm(BuildContext context) {
+  final open = ClosingService.openShiftOf(StorageService.shifts());
+  if (open == null) return false;
+  final live = ClosingService.totalsOfShift(open,
+      now: DateTime.now(),
+      employees: StorageService.employees(),
+      suppliers: StorageService.suppliers(),
+      customers: StorageService.customers());
+  showFormSheet<void>(context, _CloseForm(shift: open, live: live));
+  return true;
+}

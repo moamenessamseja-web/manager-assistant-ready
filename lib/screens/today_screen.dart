@@ -6,11 +6,13 @@ import '../design/tokens.dart';
 import '../design/app_theme.dart';
 import '../design/widgets.dart';
 import '../design/format.dart';
+import '../design/semantic.dart';
 import 'notification_debug_screen.dart';
 import 'ask_assistant.dart';
 import 'commitment_tile.dart';
 import 'memory_lists.dart';
 import 'quick_actions.dart';
+import 'shift_card.dart';
 import 'receivables_screen.dart';
 import 'staff_screen.dart';
 import 'suppliers_screen.dart';
@@ -143,8 +145,7 @@ class _S extends State<TodayScreen> {
                     ),
                     const SizedBox(height: AppSpace.x1),
                     // Status pills row
-                    if (activeEmployees.isNotEmpty ||
-                        activeSuppliers.isNotEmpty || customersOwed > 0)
+                    if (activeEmployees.isNotEmpty || overdue.isNotEmpty)
                       Wrap(
                         spacing: AppSpace.x2,
                         runSpacing: AppSpace.x1,
@@ -157,16 +158,6 @@ class _S extends State<TodayScreen> {
                               kind: absentToday > 0
                                   ? BadgeKind.warning
                                   : BadgeKind.success,
-                            ),
-                          if (suppliersDue > 0)
-                            AppBadge(
-                              label: 'علينا للموردين ${suppliersDue.toStringAsFixed(0)} ج',
-                              kind: BadgeKind.accent,
-                            ),
-                          if (customersOwed > 0)
-                            AppBadge(
-                              label: 'لينا عند العملاء ${customersOwed.toStringAsFixed(0)} ج',
-                              kind: BadgeKind.success,
                             ),
                           if (overdue.isNotEmpty)
                             AppBadge(
@@ -202,6 +193,14 @@ class _S extends State<TodayScreen> {
             ),
           ),
 
+        // ── كارت الشيفت (حسب الحالة) ───────────────────────────
+        const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(AppSpace.x4, AppSpace.x4, AppSpace.x4, 0),
+            child: ShiftStatusCard(),
+          ),
+        ),
+
         // ── اسأل المساعد ─────────────────────────────────────
         const SliverToBoxAdapter(
           child: Padding(
@@ -223,27 +222,42 @@ class _S extends State<TodayScreen> {
                       .copyWith(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: AppSpace.x3),
-                // أهم رقم مالي: اللي علينا للموردين — بالكلمات والأيقونة مش باللون بس.
-                AppNetCard(
-                  title: 'علينا للموردين',
-                  value: money(suppliersDue),
-                  description: suppliersDue > 0.005
-                      ? 'مستحق للموردين علينا — اضغط للتفاصيل'
-                      : 'مفيش مستحقات للموردين',
-                  icon: suppliersDue > 0.005
-                      ? Icons.arrow_circle_up_outlined
-                      : Icons.check_circle_outline,
-                  color: suppliersDue > 0.005
-                      ? AppColors.danger
-                      : AppColors.success,
-                  onTap: () => _open(context, const SuppliersScreen()),
+                // الفلوس الأول: لك برّه / عليك بنفس الحجم. المعنى = كلمة + أيقونة + لون.
+                Row(
+                  children: [
+                    Expanded(
+                      child: _MiniMetric(
+                        label: AppSemantic.of(AppMeaning.owedToUs).word,
+                        onTap: () => _open(context, const ReceivablesScreen()),
+                        value: money(customersOwed),
+                        icon: customersOwed > 0.005
+                            ? AppSemantic.of(AppMeaning.owedToUs).icon
+                            : AppSemantic.of(AppMeaning.settled).icon,
+                        color: customersOwed > 0.005
+                            ? AppSemantic.of(AppMeaning.owedToUs).color
+                            : AppSemantic.of(AppMeaning.settled).color,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.x3),
+                    Expanded(
+                      child: _MiniMetric(
+                        label: AppSemantic.of(AppMeaning.weOwe).word,
+                        onTap: () => _open(context, const SuppliersScreen()),
+                        value: money(suppliersDue),
+                        icon: suppliersDue > 0.005
+                            ? AppSemantic.of(AppMeaning.weOwe).icon
+                            : AppSemantic.of(AppMeaning.settled).icon,
+                        color: suppliersDue > 0.005
+                            ? AppSemantic.of(AppMeaning.weOwe).color
+                            : AppSemantic.of(AppMeaning.settled).color,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpace.x3),
                 Row(
                   children: [
-                    Expanded(
-                      child: const QuickActionCard(),
-                    ),
+                    const Expanded(child: QuickActionCard()),
                     const SizedBox(width: AppSpace.x3),
                     Expanded(
                       child: _MiniMetric(
@@ -252,39 +266,21 @@ class _S extends State<TodayScreen> {
                         value: '$attendedToday/${activeEmployees.length}',
                         icon: Icons.people_outline,
                         color: absentToday > 0
-                            ? AppColors.warning
-                            : AppColors.success,
+                            ? AppSemantic.of(AppMeaning.attention).color
+                            : AppSemantic.of(AppMeaning.settled).color,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: AppSpace.x3),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _MiniMetric(
-                        label: 'النواقص',
-                        onTap: () => _open(context, const ShortagesScreen()),
-                        value: '$shortagesCount',
-                        icon: Icons.shopping_basket_outlined,
-                        color: shortagesCount > 0
-                            ? AppColors.warning
-                            : AppColors.success,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpace.x3),
-                    Expanded(
-                      child: _MiniMetric(
-                        label: 'لينا عند العملاء',
-                        onTap: () => _open(context, const ReceivablesScreen()),
-                        value: money(customersOwed),
-                        icon: Icons.groups_outlined,
-                        color: customersOwed > 0.005
-                            ? AppColors.accentStrong
-                            : AppColors.success,
-                      ),
-                    ),
-                  ],
+                _MiniMetric(
+                  label: 'النواقص',
+                  onTap: () => _open(context, const ShortagesScreen()),
+                  value: '$shortagesCount',
+                  icon: Icons.shopping_basket_outlined,
+                  color: shortagesCount > 0
+                      ? AppSemantic.of(AppMeaning.attention).color
+                      : AppSemantic.of(AppMeaning.settled).color,
                 ),
               ],
             ),
