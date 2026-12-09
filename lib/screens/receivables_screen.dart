@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../design/app_theme.dart';
 import '../design/format.dart';
 import '../design/tokens.dart';
+import '../design/semantic.dart';
 import '../design/widgets.dart';
 import '../models/customer.dart';
 import '../services/app_state.dart';
@@ -71,15 +72,17 @@ class _ReceivablesScreenState extends State<ReceivablesScreen> {
                 AppSpace.x4, 0, AppSpace.x4, AppSpace.x4),
             // أهم رقم في الشاشة: إجمالي اللي لنا برّه — بالكلمات والأيقونة مش باللون بس.
             child: AppNetCard(
-              title: 'إجمالي اللي لنا برّه',
+              title: 'إجمالي فلوس لينا عند العملاء',
               value: money(totalReceivables(all)),
               description: debtors > 0
-                  ? 'عدد العملاء اللي عليهم فلوس: $debtors'
+                  ? 'مبيعات آجلة لم يتم تحصيلها بعد — عدد العملاء اللي عليهم فلوس: $debtors'
                   : 'مفيش عميل عليه فلوس',
               icon: debtors > 0
-                  ? Icons.arrow_circle_up_outlined
-                  : Icons.check_circle_outline,
-              color: debtors > 0 ? AppColors.accentStrong : AppColors.success,
+                  ? AppSemantic.of(AppMeaning.owedToUs).icon
+                  : AppSemantic.of(AppMeaning.settled).icon,
+              color: debtors > 0
+                  ? AppSemantic.of(AppMeaning.owedToUs).color
+                  : AppSemantic.of(AppMeaning.settled).color,
             ),
           ),
         ),

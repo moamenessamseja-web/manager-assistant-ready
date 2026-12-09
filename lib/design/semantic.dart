@@ -15,6 +15,13 @@ class AppSemantic {
   final String word;
   const AppSemantic._(this.color, this.tint, this.icon, this.word);
 
+  /// معنى رصيد: [positive] لما الرصيد موجب، [negative] لما سالب، و«مسدّد» عند الصفر.
+  static AppSemantic ofBalance(double balance,
+      {required AppMeaning positive, required AppMeaning negative}) {
+    if (balance.abs() <= 0.005) return of(AppMeaning.settled);
+    return of(balance > 0 ? positive : negative);
+  }
+
   static AppSemantic of(AppMeaning m) {
     switch (m) {
       case AppMeaning.owedToUs:

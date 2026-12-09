@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../design/app_theme.dart';
 import '../design/format.dart';
 import '../design/tokens.dart';
+import '../design/semantic.dart';
 import '../design/widgets.dart';
 import '../models/audit_entry.dart';
 import '../models/customer.dart';
@@ -42,9 +43,9 @@ class CustomerDetailsScreen extends StatelessWidget {
           );
         }
         final b = c.balanceDue;
-        final color = c.owes
-            ? AppColors.danger
-            : (b < -0.005 ? AppColors.primary : AppColors.success);
+        final sem = AppSemantic.ofBalance(b,
+            positive: AppMeaning.owedToUs, negative: AppMeaning.weOwe);
+        final color = sem.color;
         final rows = <_Row>[
           for (final s in c.sales) _Row(s.date, true, s.total, _saleText(s), s.id, s.toJson()),
           for (final p in c.payments)
@@ -71,9 +72,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                 description: c.owes
                     ? 'ده اللي على العميل لنا'
                     : (b < -0.005 ? 'العميل دفع زيادة — رصيد لصالحه' : 'الحساب مسدّد — مفيش رصيد'),
-                icon: c.owes
-                    ? Icons.arrow_circle_up_outlined
-                    : (b < -0.005 ? Icons.arrow_circle_down_outlined : Icons.check_circle_outline),
+                icon: sem.icon,
                 color: color,
                 footnote:
                     'إجمالي المبيعات ${money(c.totalSales)} • المدفوع ${money(c.totalPaid)}${c.phone.isEmpty ? '' : ' • ${c.phone}'}',

@@ -4,6 +4,7 @@ import 'void_dialog.dart';
 import '../models/supplier.dart';
 import '../services/storage_service.dart';
 import '../design/tokens.dart';
+import '../design/semantic.dart';
 import '../design/app_theme.dart';
 import '../design/widgets.dart';
 import '../design/format.dart';
@@ -223,14 +224,12 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
                       : (s.balanceDue < -0.005
                           ? 'دفعنا زيادة — رصيد لنا عند المورد'
                           : 'الحساب مسدّد — مفيش مستحقات'),
-                  icon: s.balanceDue > 0.005
-                      ? Icons.arrow_circle_up_outlined
-                      : (s.balanceDue < -0.005
-                          ? Icons.arrow_circle_down_outlined
-                          : Icons.check_circle_outline),
-                  color: s.balanceDue > 0.005
-                      ? AppColors.danger
-                      : (s.balanceDue < -0.005 ? AppColors.primary : AppColors.success),
+                  icon: AppSemantic.ofBalance(s.balanceDue,
+                          positive: AppMeaning.weOwe, negative: AppMeaning.owedToUs)
+                      .icon,
+                  color: AppSemantic.ofBalance(s.balanceDue,
+                          positive: AppMeaning.weOwe, negative: AppMeaning.owedToUs)
+                      .color,
                 ),
               ],
             ),

@@ -6,6 +6,7 @@ import '../design/tokens.dart';
 import '../design/app_theme.dart';
 import '../design/widgets.dart';
 import '../design/format.dart';
+import '../design/semantic.dart';
 import 'supplier_details_screen.dart';
 import 'supplier_records.dart';
 
@@ -59,30 +60,22 @@ class _S extends State<SuppliersScreen> {
 
     return CustomScrollView(
       slivers: [
-        // Summary header
+        // أهم رقم: إجمالي فلوس علينا للموردين (كلمة + أيقونة + لون ثابتين).
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.all(AppSpace.x4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _SummaryTile(
-                    label: 'مستحق للموردين',
-                    value: '${totalDue.toStringAsFixed(0)} ج',
-                    icon: Icons.local_shipping_outlined,
-                    color: totalDue > 0 ? AppColors.accentStrong : AppColors.success,
-                  ),
-                ),
-                const SizedBox(width: AppSpace.x3),
-                Expanded(
-                  child: _SummaryTile(
-                    label: 'عدد الموردين',
-                    value: '${active.length}',
-                    icon: Icons.business_outlined,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ],
+            child: AppNetCard(
+              title: 'إجمالي فلوس علينا للموردين',
+              value: money(totalDue),
+              description: totalDue > 0.005
+                  ? 'بضاعة اتوردت ولسه ما اتسددتش — عدد الموردين: ${active.length}'
+                  : 'مفيش مستحقات للموردين — عدد الموردين: ${active.length}',
+              icon: totalDue > 0.005
+                  ? AppSemantic.of(AppMeaning.weOwe).icon
+                  : AppSemantic.of(AppMeaning.settled).icon,
+              color: totalDue > 0.005
+                  ? AppSemantic.of(AppMeaning.weOwe).color
+                  : AppSemantic.of(AppMeaning.settled).color,
             ),
           ),
         ),
@@ -125,24 +118,6 @@ class _S extends State<SuppliersScreen> {
                           style: AppText.titleMedium.copyWith(
                             fontSize: 18,
                             color: AppColors.success,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(width: 1, height: 40, color: AppColors.border),
-                  const SizedBox(width: AppSpace.x4),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('المستحق الآن', style: AppText.caption),
-                        Text(
-                          '${totalDue.toStringAsFixed(0)} ج',
-                          style: AppText.titleMedium.copyWith(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: totalDue > 0 ? AppColors.accentStrong : AppColors.success,
                           ),
                         ),
                       ],
@@ -317,44 +292,6 @@ class _S extends State<SuppliersScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SummaryTile extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-
-  const _SummaryTile({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      elevated: true,
-      padding: const EdgeInsets.all(AppSpace.x3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: AppIconSize.md, color: color),
-          const SizedBox(height: AppSpace.x2),
-          Text(
-            value,
-            style: AppText.titleMedium.copyWith(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
-          ),
-          Text(label, style: AppText.caption),
-        ],
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
 import '../services/app_state.dart';
 import '../design/tokens.dart';
+import '../design/semantic.dart';
 import '../design/app_theme.dart';
 import '../design/widgets.dart';
 import '../design/format.dart';
@@ -179,12 +180,14 @@ class _BriefScreenState extends State<BriefScreen> {
                       description: recv.outstanding > 0.005
                           ? 'فلوس العملاء عندنا — اضغط لفتح الحسابات'
                           : 'مفيش فلوس برّه — كل الحسابات مسدّدة',
-                      icon: recv.outstanding > 0.005
-                          ? Icons.arrow_circle_up_outlined
-                          : Icons.check_circle_outline,
-                      color: recv.outstanding > 0.005
-                          ? AppColors.accentStrong
-                          : AppColors.success,
+                      icon: AppSemantic.ofBalance(recv.outstanding,
+                              positive: AppMeaning.owedToUs,
+                              negative: AppMeaning.owedToUs)
+                          .icon,
+                      color: AppSemantic.ofBalance(recv.outstanding,
+                              positive: AppMeaning.owedToUs,
+                              negative: AppMeaning.owedToUs)
+                          .color,
                       onTap: () =>
                           _navigateTo(context, const ReceivablesScreen()),
                     ),

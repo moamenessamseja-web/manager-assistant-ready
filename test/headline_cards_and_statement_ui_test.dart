@@ -65,7 +65,7 @@ void main() {
       await tester.pump();
       expect(find.byType(AppNetCard), findsOneWidget);
       final card = find.byType(AppNetCard);
-      expect(find.descendant(of: card, matching: find.text('إجمالي اللي لنا برّه')),
+      expect(find.descendant(of: card, matching: find.text('إجمالي فلوس لينا عند العملاء')),
           findsOneWidget);
       expect(find.descendant(of: card, matching: find.text(money(0))), findsOneWidget);
       expect(find.descendant(of: card, matching: find.text('مفيش عميل عليه فلوس')),
@@ -83,7 +83,7 @@ void main() {
       final card = find.byType(AppNetCard);
       expect(card, findsOneWidget);
       expect(find.descendant(of: card, matching: find.text(money(300))), findsOneWidget);
-      expect(find.descendant(of: card, matching: find.text('عدد العملاء اللي عليهم فلوس: 1')),
+      expect(find.descendant(of: card, matching: find.textContaining('عدد العملاء اللي عليهم فلوس: 1')),
           findsOneWidget);
     });
   });

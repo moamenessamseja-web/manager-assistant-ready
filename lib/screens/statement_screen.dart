@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import '../design/app_theme.dart';
 import '../design/format.dart';
 import '../design/tokens.dart';
+import '../design/semantic.dart';
 import '../design/widgets.dart';
 import '../services/app_error_service.dart';
 import '../services/cafe_profile_service.dart';
@@ -103,12 +104,14 @@ class _StatementScreenState extends State<StatementScreen> {
     final text = StatementService.renderText(st, businessName: CafeProfileService.name);
     final settled = st.isSettled;
     final positive = st.closing > 0;
-    final color = settled
-        ? AppColors.success
-        : (positive ? AppColors.danger : AppColors.primary);
-    final icon = settled
-        ? Icons.check_circle_outline
-        : (positive ? Icons.arrow_circle_up_outlined : Icons.arrow_circle_down_outlined);
+    // رصيد موجب = على العميل لنا (لك برّه) / على المورد علينا (عليك).
+    final sem = settled
+        ? AppSemantic.of(AppMeaning.settled)
+        : AppSemantic.of(positive == st.isSupplier
+            ? AppMeaning.weOwe
+            : AppMeaning.owedToUs);
+    final color = sem.color;
+    final icon = sem.icon;
     final desc = _closingDescription(st);
 
     return Scaffold(
