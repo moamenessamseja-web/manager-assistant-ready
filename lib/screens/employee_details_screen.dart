@@ -15,9 +15,14 @@ import '../design/format.dart';
 
 /// ملف العامل الحقيقي (To Accio §3) — قابل للتحرير، بصورته وبياناته،
 /// وسجل حضور بوقت دخول/خروج حقيقي (§5)، وكل حركة مالية بمسارها الصحيح.
+/// إجراء يتفتح تلقائي أول ما الشاشة تظهر (من «الإجراء السريع»).
+enum EmployeeQuickAction { advance, salaryPayment }
+
 class EmployeeDetailsScreen extends StatefulWidget {
   final Employee employee;
-  const EmployeeDetailsScreen({super.key, required this.employee});
+  final EmployeeQuickAction? initialAction;
+  const EmployeeDetailsScreen(
+      {super.key, required this.employee, this.initialAction});
 
   @override
   State<EmployeeDetailsScreen> createState() => _S();
@@ -31,6 +36,17 @@ class _S extends State<EmployeeDetailsScreen> {
   void initState() {
     super.initState();
     e = widget.employee;
+    final action = widget.initialAction;
+    if (action != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (action == EmployeeQuickAction.advance) {
+          _addAdvance();
+        } else {
+          _addPayment();
+        }
+      });
+    }
   }
 
   // ───────────────────────── أفعال ─────────────────────────

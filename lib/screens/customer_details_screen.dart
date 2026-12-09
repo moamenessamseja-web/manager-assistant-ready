@@ -533,3 +533,21 @@ class _FormShell extends StatelessWidget {
     );
   }
 }
+
+/// فتح نموذج «بيع آجل» الموجود لعميل معيّن (للإجراء السريع).
+Future<void> showCustomerSaleSheet(BuildContext context, String customerId) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _SaleForm(customerId: customerId),
+    );
+
+/// فتح نموذج «تحصيل» الموجود لعميل معيّن (للإجراء السريع).
+Future<void> showCustomerPaymentSheet(BuildContext context, String customerId) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _PaymentForm(customerId: customerId),
+    );

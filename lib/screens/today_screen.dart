@@ -10,6 +10,7 @@ import 'notification_debug_screen.dart';
 import 'ask_assistant.dart';
 import 'commitment_tile.dart';
 import 'memory_lists.dart';
+import 'quick_actions.dart';
 import 'receivables_screen.dart';
 import 'staff_screen.dart';
 import 'suppliers_screen.dart';
@@ -241,13 +242,7 @@ class _S extends State<TodayScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: _MiniMetric(
-                        label: 'اللي عليك النهارده',
-                        onTap: () => _open(context, const CommitmentsListScreen()),
-                        value: '${dueToday.length}',
-                        icon: Icons.today,
-                        color: AppColors.primary,
-                      ),
+                      child: const QuickActionCard(),
                     ),
                     const SizedBox(width: AppSpace.x3),
                     Expanded(

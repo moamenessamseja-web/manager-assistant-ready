@@ -631,3 +631,28 @@ class _CashSalesFormState extends State<_CashSalesForm> {
         ],
       );
 }
+
+/// أنواع الإدخال على الشيفت المفتوح اللي «الإجراء السريع» بيفتحها.
+enum ShiftQuickEntry { cashSales, income, expense }
+
+/// يفتح **نفس** نموذج الإدخال الموجود في شاشة الشيفت للشيفت المفتوح حاليًا.
+/// يرجّع false من غير ما يفتح ولا يسجّل حاجة لو مفيش شيفت مفتوح (الحركات دي
+/// بتتسجّل على شيفت بس؛ ماتغيّرش).
+bool openShiftEntryForm(BuildContext context, ShiftQuickEntry kind) {
+  final open = ClosingService.openShiftOf(StorageService.shifts());
+  if (open == null) return false;
+  final Widget form;
+  switch (kind) {
+    case ShiftQuickEntry.cashSales:
+      form = _CashSalesForm(shift: open);
+      break;
+    case ShiftQuickEntry.income:
+      form = _EntryForm(shift: open, kind: 'income');
+      break;
+    case ShiftQuickEntry.expense:
+      form = _EntryForm(shift: open, kind: 'expense');
+      break;
+  }
+  showFormSheet<void>(context, form);
+  return true;
+}

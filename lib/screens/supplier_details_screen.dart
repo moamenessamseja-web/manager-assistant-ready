@@ -12,9 +12,14 @@ import 'statement_screen.dart';
 import '../services/statement_service.dart';
 
 /// تفاصيل المورد — Premium Supplier Detail Screen
+/// إجراء يتفتح تلقائي أول ما الشاشة تظهر (من «الإجراء السريع»).
+enum SupplierQuickAction { pay, purchase }
+
 class SupplierDetailsScreen extends StatefulWidget {
   final Supplier supplier;
-  const SupplierDetailsScreen({super.key, required this.supplier});
+  final SupplierQuickAction? initialAction;
+  const SupplierDetailsScreen(
+      {super.key, required this.supplier, this.initialAction});
 
   @override
   State<SupplierDetailsScreen> createState() => _SupplierDetailsScreenState();
@@ -58,6 +63,21 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
   void initState() {
     super.initState();
     s = widget.supplier;
+    final action = widget.initialAction;
+    if (action != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (action == SupplierQuickAction.purchase) {
+          _addPurchase();
+        } else if (s.balanceDue > 0) {
+          _addPayment();
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('المورد ده مفيش عليه مستحقات للسداد.')),
+          );
+        }
+      });
+    }
   }
 
   /// فتح تقرير تفصيلي حقيقي لأحد أرقام المورد (To Accio §2).
