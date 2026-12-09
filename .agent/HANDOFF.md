@@ -1,3 +1,8 @@
+# Handoff — SESSION 15b (2026-12-09) — read this block first
+- **Newest CI-green: `build-150` = `da514d9`** (not device-tested). Last owner-confirmed on device: `build-148`.
+- Phase 2 complete in code (9 quick actions; AppSemantic everywhere balances show) and Phase 3 done (Accounts two tabs, nav 5 items, deep links via `AppNav`).
+- Next: owner tries build-150 (Accounts tabs, nav, cards), then Phase 4 (shift handover flow). Do not merge to main; token in project file `cloud` should be revoked/rotated.
+
 # Handoff — SESSION 15 (2026-12-09) — read this block first
 - **Trust: `build-145` = `f013195`** (owner installed, said excellent). Phase 2 code is on the branch (`95d3685` at time of writing); runs #146/#147 were RED (causes in IMPLEMENTATION_STATE) — do not use them. **Newest CI-green: `build-148` = `95d3685` (not device-tested)** — this is the one for the owner to install (JSON backup first).
 - Phase 2 = commitments screen, quick-action card, shift card, money-first Today. Two quick actions (رد سلفة، مدفوعات أخرى) are deliberately placeholders until the owner decides their financial meaning.

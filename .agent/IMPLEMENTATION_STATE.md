@@ -1,3 +1,23 @@
+# SESSION 15b — 2026-12-09 — Phase 2 item 6 + Phase 3 (Accounts tabs)
+
+## Anchors
+- Owner installed `build-148` (`95d3685`) and reported success (owner-confirmed on device, no screen detail).
+- Owner decisions: (1) "رد سلفة" already exists = employee page -> advance void with reason -> corrections log in the drawer; (2) "مدفوعات أخرى" not needed -> both removed from quick actions (now 9); (3) recurring rules already exist in the bell and drawer (قواعد وتنبيهات) -> nothing to add.
+- Newest CI-green code commit: **`da514d9` = run #150 = release `build-150`** (analyze + tests passed). **Not device-tested.** Last owner-confirmed on device: build-148.
+- CI log this block: #149 (`717ef7d`) RED — only the new shell test: ChatScreen (built by MainShell) initializes the speech_to_text plugin -> MissingPluginException in tests (test-environment issue, not an app bug; fixed by mocking the channel). #150 GREEN.
+
+## Done
+- Quick actions: 9 (removed advanceRepayment, otherPayments).
+- Item 6: `AppSemantic.ofBalance`; one meaning = one color/icon/word on Receivables, Suppliers (header is now AppNetCard, duplicate "المستحق الآن" removed), customer details, supplier details (was red for "we owe"), statement, brief (owed-to-us was gold), and the Ledger summary cards (number beside the icon, shorter).
+- Phase 3: `AccountsScreen` (TabBar: فلوس لينا first/right, فلوس علينا) reusing `ReceivablesScreen` + `SuppliersScreen` unchanged (both still work standalone and are still pushed by brief/ledger). Bottom nav 6 -> 5 (Suppliers tab removed; the freed slot stays empty). `AppNav` (serial-based) gives deep links: Today "لك برّه" -> tab 1, "عليك" -> tab 2; quick-action "no customers/suppliers/staff" prompts use it too. Card titles: "إجمالي فلوس لينا عند العملاء" (+ "مبيعات آجلة لم يتم تحصيلها بعد") and "إجمالي فلوس علينا للموردين".
+- Tests: accounts tabs order (RTL), deep link after manual navigation, standalone screens, 360dp x1.3, shell with 5 tabs and Today-card deep links, `ofBalance`.
+
+## Not done / open
+- Items 1-8 of Phase 2 are now implemented; Today's commitment section colors still use raw warning/danger/success (upcoming = green) — low priority.
+- Pushers that still push the bare Receivables/Suppliers/Staff screens over the shell: brief_screen, memory_screen (existing behavior, no AppBar on those routes). Candidate cleanup for a later phase.
+- Open question for the owner: does he want a tab for shifts in the freed bottom-nav slot? (default: leave empty).
+- Phase 4 (shift handover flow) not started.
+
 # SESSION 15 — 2026-12-09 — Phase 2 (Today + quick action + commitments)
 
 ## Anchors

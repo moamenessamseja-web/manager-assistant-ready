@@ -1,3 +1,6 @@
+# Session 15b — 2026-12-09 (branch feature/ui-statements-corrections)
+- Quick actions 11 -> 9 (owner decision). AppSemantic on balance cards + ledger cards (Phase 2 item 6). Phase 3: AccountsScreen with two tabs, bottom nav 6 -> 5, AppNav deep links, new card titles. Run #149 RED (test-only: speech_to_text channel), #150 GREEN -> `build-150` (`da514d9`).
+
 # Session 15 — 2026-12-09 (branch feature/ui-statements-corrections)
 - Phase 2a (`826c816`, `fed2b49`): commitments screen (pending sections + history), shared `CommitmentGroups`, Arabic status labels, rule reminders out of recent activity, owner signature in drawer. #146 RED (missing import).
 - Phase 2b (`a46e8f2`): quick-action card + 11-action sheet routed to existing forms. #147 RED (tile overflow at 360dp x1.3; picker ListTile Material).

@@ -43,6 +43,15 @@ Last updated: 2026-12-05 (Session 11). CI = green for d1d0517 (run #144, build-1
 | Money-first equal cards with AppSemantic on Today | Implemented, CI green (build-148); not device-tested | other screens not yet |
 | AppSemantic + smaller cards on Ledger / Receivables / supplier / customer | Not started | rest of Phase 2 item 6 |
 
+## 0d. Phase 2 item 6 + Phase 3 (2026-12-09, code `da514d9`, build-150)
+| Item | Status | Notes |
+|---|---|---|
+| Quick actions = 9 (رد سلفة / مدفوعات أخرى removed) | Implemented, CI green (build-150); not device-tested | owner decision |
+| AppSemantic on all balance cards + ledger cards | Implemented, CI green (build-150); not device-tested | |
+| Accounts screen, two tabs, nav 6->5, deep links | Implemented, CI green (build-150); not device-tested | `AppNav` |
+| Shifts tab in the freed nav slot | Not started — owner question | default: empty |
+| Bare-route pushes of Receivables/Suppliers/Staff from brief/ledger | Unchanged | later cleanup |
+
 ## 1. Chat command pipeline (Phase B)
 Flow: text/voice → `AssistantController.handle` → pending-clarification resume → `LocalCommandParser.parse`
 → (optional) Gemini → `_runLocal` (ambiguity → missing-fields → dispatch) → existing business operations.
