@@ -5,6 +5,7 @@ import '../design/tokens.dart';
 import '../design/app_theme.dart';
 import '../design/widgets.dart';
 import '../design/format.dart';
+import '../design/semantic.dart';
 import '../design/status_labels.dart';
 import 'staff_screen.dart';
 import 'suppliers_screen.dart';
@@ -122,10 +123,10 @@ class _MemoryScreenState extends State<MemoryScreen> {
                 icon: Icons.local_shipping,
                 label: 'الموردين',
                 value: '${activeSupps.length}',
-                sub: totalSuppliersDue > 0
-                    ? 'مستحق: ${totalSuppliersDue.toStringAsFixed(0)} ج'
+                sub: totalSuppliersDue > 0.005
+                    ? '${AppSemantic.of(AppMeaning.weOwe).word}: ${totalSuppliersDue.toStringAsFixed(0)} ج'
                     : null,
-                color: AppColors.info,
+                color: AppColors.primary,
                 onTap: () => _navigateTo(context, const SuppliersScreen()),
               ),
             ),
@@ -136,11 +137,11 @@ class _MemoryScreenState extends State<MemoryScreen> {
           children: [
             Expanded(
               child: _MiniStatCard(
-                icon: Icons.schedule,
+                icon: AppSemantic.of(AppMeaning.weOwe).icon,
                 label: 'اللي عليك',
                 value: '${pendingCommitments.length}',
-                sub: 'قائمة',
-                color: AppColors.warning,
+                sub: 'التزام قائم',
+                color: AppSemantic.of(AppMeaning.weOwe).color,
                 onTap: () => _navigateTo(context, const CommitmentsListScreen()),
               ),
             ),
@@ -148,14 +149,16 @@ class _MemoryScreenState extends State<MemoryScreen> {
             Expanded(
               child: _MiniStatCard(
                 icon: overdueReminders.isNotEmpty
-                    ? Icons.warning_amber_rounded
-                    : Icons.notifications,
+                    ? AppSemantic.of(AppMeaning.overdue).icon
+                    : AppSemantic.of(AppMeaning.settled).icon,
                 label: 'تذكيرات',
                 value: '${overdueReminders.length}',
-                sub: overdueReminders.isNotEmpty ? 'متأخرة' : 'سليمة',
+                sub: overdueReminders.isNotEmpty
+                    ? AppSemantic.of(AppMeaning.overdue).word
+                    : 'سليمة',
                 color: overdueReminders.isNotEmpty
-                    ? AppColors.danger
-                    : AppColors.success,
+                    ? AppSemantic.of(AppMeaning.overdue).color
+                    : AppSemantic.of(AppMeaning.settled).color,
                 onTap: () => _navigateTo(context, const RemindersListScreen()),
               ),
             ),
@@ -521,37 +524,44 @@ class _MiniStatCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: color.withValues(alpha: 0.25)),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        // الرقم جنب الأيقونة (مش تحتها) عشان الكارت يقصر.
+        child: Row(
           children: [
-            Row(
-              children: [
-                Icon(icon, color: color, size: AppIconSize.md),
-                const Spacer(),
-                if (onTap != null)
-                  const Icon(Icons.arrow_forward,
-                      size: 16, color: AppColors.textSecondary),
-              ],
-            ),
-            const SizedBox(height: AppSpace.x1),
-            Text(
-              value,
-              style: TextStyle(
-                fontFamily: 'Tajawal',
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: color,
+            Icon(icon, color: color, size: AppIconSize.md),
+            const SizedBox(width: AppSpace.x2),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: color,
+                    ),
+                  ),
+                  Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.caption.copyWith(color: color)),
+                  if (sub != null)
+                    Text(
+                      sub!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.caption.copyWith(
+                        fontSize: 11,
+                        color: color.withValues(alpha: 0.8),
+                      ),
+                    ),
+                ],
               ),
             ),
-            Text(label, style: AppText.caption.copyWith(color: color)),
-            if (sub != null)
-              Text(
-                sub!,
-                style: AppText.caption.copyWith(
-                  fontSize: 11,
-                  color: color.withValues(alpha: 0.8),
-                ),
-              ),
           ],
         ),
       ),
