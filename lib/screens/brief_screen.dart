@@ -10,6 +10,7 @@ import 'staff_screen.dart';
 import 'suppliers_screen.dart';
 import 'receivables_screen.dart';
 import '../services/closing_service.dart';
+import '../services/day_start_prefs.dart';
 import '../models/customer.dart';
 import 'ask_assistant.dart';
 
@@ -64,13 +65,15 @@ class _BriefScreenState extends State<BriefScreen> {
               weekStartSaturday(now), today.add(const Duration(days: 1)));
           // حركة الكاش المسجّلة من الشيفتات المقفولة هذا الأسبوع (من السبت) — لقطات
           // الإقفال، فمفيش عدّ مزدوج مع حركات العملاء/الموردين فوق.
-          final dayStartHour = StorageService.prefs.getInt('business_day_start_hour') ??
-              ClosingService.defaultDayStartHour;
+          final dayStart = DayStartPrefs.read();
           final allShifts = StorageService.shifts();
           final weekFrom = ClosingService.businessDateOf(
-              weekStartSaturday(now).add(Duration(hours: dayStartHour)),
-              startHour: dayStartHour);
-          final weekTo = ClosingService.businessDateOf(now, startHour: dayStartHour);
+              weekStartSaturday(now)
+                  .add(Duration(hours: dayStart.hour, minutes: dayStart.minute)),
+              startHour: dayStart.hour,
+              startMinute: dayStart.minute);
+          final weekTo = ClosingService.businessDateOf(now,
+              startHour: dayStart.hour, startMinute: dayStart.minute);
           final cashWeek = ClosingService.sumClosedBetween(allShifts, weekFrom, weekTo);
           final closedShiftsThisWeek = allShifts
               .where((x) =>

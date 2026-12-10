@@ -16,9 +16,9 @@ Shift open(List<Shift> all, DateTime at, {double cash = 0, String name = 'شيف
         id: 'sh${all.length + 1}', name: name, openingCash: cash, now: at);
 
 Shift close(Shift s, DateTime at, List<Employee> e, List<Supplier> su, List<Customer> c,
-        {double? counted}) =>
+        {double? counted, String note = ''}) =>
     ClosingService.closeShift(s,
-        now: at, countedCash: counted, employees: e, suppliers: su, customers: c);
+        now: at, countedCash: counted, note: note, employees: e, suppliers: su, customers: c);
 
 void main() {
   group('اليوم التشغيلي', () {
@@ -57,7 +57,7 @@ void main() {
       su.payments.add(SupplierPayment(id: 'sp', amount: 80, date: DateTime(2026, 11, 21, 14)));
       e.advances.add(Advance(id: 'a', amount: 40, date: DateTime(2026, 11, 21, 15)));
       e.payments.add(EmployeePayment(id: 'ep', amount: 500, date: DateTime(2026, 11, 21, 16)));
-      close(s, DateTime(2026, 11, 21, 17), [e], [su], [c], counted: 600);
+      close(s, DateTime(2026, 11, 21, 17), [e], [su], [c], counted: 600, note: 'عجز 20 في العدّ');
       final t = s.snapshot!;
       expect(t.creditSales, 100); // رصيد: مش كاش
       expect(t.supplierPurchases, 300); // رصيد: مش كاش
@@ -190,7 +190,7 @@ void main() {
       final s1 = open(all, DateTime(2026, 11, 21, 8), cash: 100);
       all.add(s1);
       s1.cashSales = 300;
-      close(s1, DateTime(2026, 11, 21, 12), [], [], [], counted: 390);
+      close(s1, DateTime(2026, 11, 21, 12), [], [], [], counted: 390, note: 'عجز 10 في العدّ');
       expect(ClosingService.suggestedOpeningCash(all), 390);
       s1.countedCash = null;
       expect(ClosingService.suggestedOpeningCash(all), 400);

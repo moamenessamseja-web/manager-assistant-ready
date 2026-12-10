@@ -74,6 +74,7 @@ Map<String, dynamic> sampleData() {
     'cafe_name': {'t': 's', 'v': 'كافيه النيل'},
     'cafe_logo_path': {'t': 's', 'v': '/data/user/0/app/cafe_logo/logo_1.jpg'},
     'business_day_start_hour': {'t': 'i', 'v': 5},
+    'business_day_start_minute': {'t': 'i', 'v': 30},
   };
 }
 

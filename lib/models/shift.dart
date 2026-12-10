@@ -140,6 +140,13 @@ class Shift {
   String note;
   ShiftTotals? snapshot;
 
+  /// حقول اختيارية (بتتقري من النسخ القديمة بقيم فاضية): الموظفين المشاركون
+  /// (معرّفات)، مسؤول العهدة، وميعاد بداية/نهاية **مخطط** (دقايق من منتصف الليل).
+  List<String> participantIds;
+  String? custodianId;
+  int? plannedStartMinute;
+  int? plannedEndMinute;
+
   Shift({
     required this.id,
     required this.businessDate,
@@ -152,7 +159,12 @@ class Shift {
     this.countedCash,
     this.note = '',
     this.snapshot,
-  }) : entries = entries ?? [];
+    List<String>? participantIds,
+    this.custodianId,
+    this.plannedStartMinute,
+    this.plannedEndMinute,
+  })  : entries = entries ?? [],
+        participantIds = participantIds ?? [];
 
   bool get isClosed => closedAt != null;
 
@@ -175,6 +187,10 @@ class Shift {
         'countedCash': countedCash,
         'note': note,
         'snapshot': snapshot?.toJson(),
+        if (participantIds.isNotEmpty) 'participantIds': participantIds,
+        if (custodianId != null) 'custodianId': custodianId,
+        if (plannedStartMinute != null) 'plannedStartMinute': plannedStartMinute,
+        if (plannedEndMinute != null) 'plannedEndMinute': plannedEndMinute,
       };
 
   factory Shift.fromJson(Map<String, dynamic> j) => Shift(
@@ -193,6 +209,11 @@ class Shift {
         snapshot: j['snapshot'] == null
             ? null
             : ShiftTotals.fromJson(Map<String, dynamic>.from(j['snapshot'] as Map)),
+        participantIds:
+            ((j['participantIds'] as List?) ?? const []).map((e) => e as String).toList(),
+        custodianId: j['custodianId'] as String?,
+        plannedStartMinute: (j['plannedStartMinute'] as num?)?.toInt(),
+        plannedEndMinute: (j['plannedEndMinute'] as num?)?.toInt(),
       );
 }
 

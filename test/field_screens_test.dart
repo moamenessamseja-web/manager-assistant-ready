@@ -197,6 +197,11 @@ void main() {
       expect(s.snapshot!.cashSales, 500);
       expect(s.variance(s.snapshot!), 0); // 100 + 500 = 600 معدود
 
+      // ورقة التسليم بتظهر بعد ما القفل يتحفظ فعلًا، و«تم» بتقفلها.
+      expect(find.text('ورقة التسليم — صباحي'), findsOneWidget);
+      await tapVisible(tester, find.text('تم'));
+      await settleStorage(tester);
+
       expect(find.text('إقفال اليوم (اختياري)'), findsOneWidget);
       await tapVisible(tester, find.text('إقفال اليوم (اختياري)'));
       await settleStorage(tester);

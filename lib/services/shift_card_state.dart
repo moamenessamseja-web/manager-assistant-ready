@@ -18,10 +18,11 @@ class ShiftCardState {
     List<DailyClosing> dailies, {
     required DateTime now,
     required int startHour,
+    int startMinute = 0,
   }) {
     final open = ClosingService.openShiftOf(shifts);
     if (open != null) return ShiftCardState._(ShiftCardKind.open, open);
-    final date = ClosingService.businessDateOf(now, startHour: startHour);
+    final date = ClosingService.businessDateOf(now, startHour: startHour, startMinute: startMinute);
     final closedToday =
         ClosingService.shiftsOfDay(shifts, date).where((s) => s.isClosed);
     if (closedToday.isEmpty) return const ShiftCardState._(ShiftCardKind.start, null);

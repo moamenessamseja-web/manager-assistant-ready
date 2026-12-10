@@ -22,20 +22,31 @@ class ClosingService {
 
   static String _two(int n) => n.toString().padLeft(2, '0');
 
-  static String businessDateOf(DateTime t, {int startHour = defaultDayStartHour}) {
-    final s = t.subtract(Duration(hours: startHour));
+  /// فرق (المعدود − المتوقع) أقل من ده بيتعامل كأنه صفر.
+  static const double varianceEps = 0.005;
+
+  /// لو فيه عدّ فعلي وفيه فرق: السبب (الملاحظة) إجباري قبل القفل.
+  static bool varianceNeedsNote({double? counted, required double expected}) =>
+      counted != null && (counted - expected).abs() >= varianceEps;
+
+  static String businessDateOf(DateTime t,
+      {int startHour = defaultDayStartHour, int startMinute = 0}) {
+    final s = t.subtract(Duration(hours: startHour, minutes: startMinute));
     return '${s.year}-${_two(s.month)}-${_two(s.day)}';
   }
 
-  static DateTime dayStart(String businessDate, {int startHour = defaultDayStartHour}) {
+  static DateTime dayStart(String businessDate,
+      {int startHour = defaultDayStartHour, int startMinute = 0}) {
     final p = businessDate.split('-').map(int.parse).toList();
-    return DateTime(p[0], p[1], p[2], startHour);
+    return DateTime(p[0], p[1], p[2], startHour, startMinute);
   }
 
   /// آخر لحظة في اليوم التشغيلي (قبل بداية اليوم اللي بعده بـ١ ميللي ثانية).
-  static DateTime dayEnd(String businessDate, {int startHour = defaultDayStartHour}) {
-    final s = dayStart(businessDate, startHour: startHour);
-    return DateTime(s.year, s.month, s.day + 1, s.hour).subtract(const Duration(milliseconds: 1));
+  static DateTime dayEnd(String businessDate,
+      {int startHour = defaultDayStartHour, int startMinute = 0}) {
+    final s = dayStart(businessDate, startHour: startHour, startMinute: startMinute);
+    return DateTime(s.year, s.month, s.day + 1, s.hour, s.minute)
+        .subtract(const Duration(milliseconds: 1));
   }
 
   // ───────────────────────── حساب الأرقام من السجلات ─────────────────────────
@@ -146,6 +157,11 @@ class ClosingService {
     required double openingCash,
     required DateTime now,
     int startHour = defaultDayStartHour,
+    int startMinute = 0,
+    List<String> participantIds = const [],
+    String? custodianId,
+    int? plannedStartMinute,
+    int? plannedEndMinute,
   }) {
     if (openShiftOf(all) != null) {
       throw const ClosingException('فيه شيفت مفتوح بالفعل. اقفله الأول قبل ما تفتح شيفت جديد.');
@@ -162,10 +178,14 @@ class ClosingService {
     }
     return Shift(
       id: id,
-      businessDate: businessDateOf(at, startHour: startHour),
+      businessDate: businessDateOf(at, startHour: startHour, startMinute: startMinute),
       name: name.trim().isEmpty ? 'شيفت' : name.trim(),
       openedAt: at,
       openingCash: openingCash,
+      participantIds: List<String>.of(participantIds),
+      custodianId: custodianId,
+      plannedStartMinute: plannedStartMinute,
+      plannedEndMinute: plannedEndMinute,
     );
   }
 
@@ -188,6 +208,13 @@ class ClosingService {
     final end = now.isAfter(s.openedAt) ? now : s.openedAt;
     final totals = totalsOfShift(s,
         now: end, closeAt: end, employees: employees, suppliers: suppliers, customers: customers);
+    // فرق بين المعدود والمتوقع من غير سبب = مفيش قفل (لا بنخبّي الفرق).
+    if (varianceNeedsNote(counted: countedCash, expected: s.expectedCash(totals)) &&
+        note.trim().isEmpty &&
+        s.note.trim().isEmpty) {
+      throw const ClosingException(
+          'فيه فرق بين المعدود والمتوقع — اكتب سبب الفرق في الملاحظة قبل الإقفال.');
+    }
     s.closedAt = end;
     s.countedCash = countedCash;
     if (note.trim().isNotEmpty) s.note = note.trim();
@@ -227,6 +254,7 @@ class ClosingService {
     required String newId,
     required DateTime now,
     int startHour = defaultDayStartHour,
+    int startMinute = 0,
     String note = '',
     required List<Employee> employees,
     required List<Supplier> suppliers,
@@ -243,8 +271,8 @@ class ClosingService {
     for (final s in day) {
       sum = sum + (s.snapshot ?? const ShiftTotals());
     }
-    final from = dayStart(businessDate, startHour: startHour);
-    final to = dayEnd(businessDate, startHour: startHour);
+    final from = dayStart(businessDate, startHour: startHour, startMinute: startMinute);
+    final to = dayEnd(businessDate, startHour: startHour, startMinute: startMinute);
     final windows = all.map((s) => (s.openedAt, s.closedAt ?? now)).toList();
     final outside = compute(
       include: (t) =>

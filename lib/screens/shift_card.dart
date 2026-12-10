@@ -4,7 +4,7 @@ import '../design/format.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../services/app_state.dart';
-import '../services/closing_service.dart';
+import '../services/day_start_prefs.dart';
 import '../services/shift_card_state.dart';
 import '../services/storage_service.dart';
 import 'shifts_screen.dart';
@@ -19,13 +19,13 @@ class ShiftStatusCard extends StatelessWidget {
     return ListenableBuilder(
       listenable: AppState.instance,
       builder: (context, _) {
-        final startHour = StorageService.prefs.getInt('business_day_start_hour') ??
-            ClosingService.defaultDayStartHour;
+        final dayStart = DayStartPrefs.read();
         final st = ShiftCardState.of(
           StorageService.shifts(),
           StorageService.dailyClosings(),
           now: DateTime.now(),
-          startHour: startHour,
+          startHour: dayStart.hour,
+          startMinute: dayStart.minute,
         );
         switch (st.kind) {
           case ShiftCardKind.open:
