@@ -1,3 +1,7 @@
+# Session 16 — 2026-12-10 (branch feature/phase4-shift-handover)
+- `806c61b` Phase 4: full time-picker for day start (hour+minute, new pref `business_day_start_minute`), mandatory reason when counted != expected (UI + service), optional Shift fields (participants, custodian, planned start/end), handover sheet after close. Run #151 GREEN -> `build-151`. Not device-tested.
+
+
 # Session 15b — 2026-12-09 (branch feature/ui-statements-corrections)
 - Quick actions 11 -> 9 (owner decision). AppSemantic on balance cards + ledger cards (Phase 2 item 6). Phase 3: AccountsScreen with two tabs, bottom nav 6 -> 5, AppNav deep links, new card titles. Run #149 RED (test-only: speech_to_text channel), #150 GREEN -> `build-150` (`da514d9`).
 

@@ -1,3 +1,9 @@
+# Handoff — SESSION 16 (2026-12-10) — read this block first
+- **Newest CI-green: `build-151` = `806c61b`** on branch `feature/phase4-shift-handover` (not device-tested). Last owner-confirmed on device: `build-150` (`da514d9`).
+- Phase 4 done in code: items 2, 3, 4, 6 (time picker for day start, mandatory reason on cash variance, optional shift fields, handover sheet). NOT done: item 1 (optional line), item 5 (absence: needs owner rule), item 7 (reopen with audit: design approval first).
+- Do not: merge to main; implement item 7 before the owner approves the design; invent lateness. Owner: keep a JSON backup before installing (signing key still differs per build). Token in `cloud` should be rotated.
+
+
 # Handoff — SESSION 15b (2026-12-09) — read this block first
 - **Newest CI-green: `build-150` = `da514d9`** (not device-tested). Last owner-confirmed on device: `build-148`.
 - Phase 2 complete in code (9 quick actions; AppSemantic everywhere balances show) and Phase 3 done (Accounts two tabs, nav 5 items, deep links via `AppNav`).

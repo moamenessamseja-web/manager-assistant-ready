@@ -1,3 +1,27 @@
+# SESSION 16 — 2026-12-10 — Phase 4 (shift handover), branch `feature/phase4-shift-handover`
+
+## Anchors
+- Owner installed `build-150` (`da514d9`) manually: success 100% (owner-confirmed on device). Phase 4 started from `3ce1418` (docs after da514d9) on a NEW branch `feature/phase4-shift-handover`.
+- Newest CI-green: **`806c61b` = run #151 = release `build-151`** (analyze + tests passed; APK sha256 24abbd55...). **Not device-tested.**
+
+## Done (Phase 4 items 2, 3, 4, 6)
+- Item 6: day-start Dropdown (6 hours) replaced by full `showTimePicker` (input mode, ص/م). Rule was centralized in `ClosingService` (businessDateOf/dayStart/dayEnd/startShift/consolidate) -> added `startMinute` (default 0). New pref `business_day_start_minute` (+ `BackupKeys.scalars`, type `i`). Old hour-only value loads with minute 0. Helper `DayStartPrefs` (lib/services/day_start_prefs.dart) replaces 4 scattered pref reads (shifts_screen, shift_card, brief_screen). Existing shifts keep their stored `businessDate` (not re-dated); only new shifts/boundaries use the new start.
+- Item 2: close form shows expected, counted, live variance (text زيادة/عجز, not color alone) and the note becomes mandatory when |counted-expected| >= 0.005. Enforced in the service too (`closeShift` throws `ClosingException`, shift untouched). Counted cash itself stays optional (no count = no variance = no mandatory note).
+- Item 3: `Shift` optional fields `participantIds`, `custodianId`, `plannedStartMinute`, `plannedEndMinute` (minutes after midnight). Written to JSON only when set; old JSON loads. Start form has employee chips, custodian chips, planned start/end pickers. Shown in shift detail.
+- Item 4: handover sheet (`_HandoverSheet`, numbers from pure `ShiftHandover.of`) replaces the close form inside the same sheet AFTER the save succeeded: cash in/out, expected/counted/variance, receivables, suppliers due, commitments today (+overdue), outstanding shortages. Display only; no financial effect.
+- Tests: new `test/phase4_shift_handover_test.dart`; `closing_test.dart` helper gained `note` and two mismatching-count tests got a note (assertions unchanged); `field_screens_test.dart` shift flow now expects the handover sheet and taps «تم»; `backup_sample.dart` has the minute key (roundtrip covers it).
+
+## Verified / NOT verified
+- Level 3 (CI green: analyze + all tests) for everything above. NOT device-tested: time picker look in Arabic, chips layout on small screens, handover sheet.
+- Not covered: backup roundtrip test of a Shift carrying the new fields through `BackupCodec` end-to-end (Shift JSON roundtrip is tested; codec treats shifts as opaque JSON strings).
+
+## Open (owner decisions needed)
+- Item 1 (opening-line "اتقفل على X وبتفتح بـ Y (فرق Z)"): marked optional in NEXT_PROMPT, NOT implemented. Owner decides.
+- Item 5: absence in day close. NOT implemented: `Employee.attendance` only lists present days, so "absent" = every active employee not marked present, which is wrong for employees whose attendance isn't logged. Lateness doesn't exist in the model (not invented). Need owner's rule.
+- Item 7 (reopen shift/day with audit): NOT started on purpose. Medium-high risk; NEXT_PROMPT requires design approval first. Proposed design is in the session report; code waits for the owner's yes.
+- Phases 5-9 untouched. Phase 0 (signing) still with the owner. Do not merge to main.
+
+
 # SESSION 15b — 2026-12-09 — Phase 2 item 6 + Phase 3 (Accounts tabs)
 
 ## Anchors

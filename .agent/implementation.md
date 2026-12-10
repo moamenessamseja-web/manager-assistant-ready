@@ -179,3 +179,15 @@ The verbatim owner brief and the later shift-closing correction are preserved in
 | Contrast fixes + AppNetCard (supplier, customer, statement) | Implemented, not yet verified |
 | AppNetCard on brief/today/receivables | Not started |
 | Direct WhatsApp-to-number send | Deferred by product decision (needs owner decision) |
+
+
+## Phase 4 — shift handover (session 16, 2026-12-10)
+| Item | Status |
+|---|---|
+| Day-start full time picker (hour+minute, ص/م) | Implemented, CI green (build-151), not device-tested |
+| Mandatory reason when counted != expected | Implemented (UI + service), CI green, not device-tested |
+| Shift optional fields (staff, custodian, planned times) | Implemented, CI green, not device-tested |
+| Handover sheet after close | Implemented, CI green, not device-tested |
+| Opening-line info (item 1) | Deferred by product decision (owner to decide) |
+| Absence in day close (item 5) | Not started — needs owner's rule (attendance model lists present days only); lateness not in model |
+| Reopen shift/day with audit (item 7) | Not started — design approval required first |
