@@ -8,6 +8,7 @@ import '../models/shortage.dart';
 import '../services/app_state.dart';
 import '../services/storage_service.dart';
 import 'form_sheet.dart';
+import 'supplier_orders_screen.dart';
 import 'receivables_screen.dart' show parseMoney;
 
 /// النواقص — قائمة «لازم أشتري». مش مخزون: مفيش رصيد ولا خصم تلقائي ولا
@@ -49,7 +50,8 @@ class _ShortagesScreenState extends State<ShortagesScreen> {
               for (final e in x.history)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Text('${_statusLabel[e.status] ?? e.status} — ${arabicDateTime(e.at)}'),
+                  child: Text(
+                      '${_statusLabel[e.status] ?? e.status} — ${arabicDateTime(e.at)}${e.note.isEmpty ? '' : ' — ${e.note}'}'),
                 ),
               if (x.note.isNotEmpty) ...[const SizedBox(height: 8), Text('ملاحظة: ${x.note}')],
             ],
@@ -123,6 +125,16 @@ class _ShortagesScreenState extends State<ShortagesScreen> {
                 style: AppText.caption,
               ),
               const SizedBox(height: AppSpace.x3),
+              if (outstanding.isNotEmpty) ...[
+                FilledButton.tonalIcon(
+                  key: const ValueKey('open-supplier-orders'),
+                  onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const SupplierOrdersScreen())),
+                  icon: const Icon(Icons.local_shipping_outlined),
+                  label: const Text('وصّي الموردين'),
+                ),
+                const SizedBox(height: AppSpace.x3),
+              ],
               Wrap(
                 spacing: AppSpace.x2,
                 children: [
