@@ -175,8 +175,14 @@ void main() {
       await pumpRtl(tester, ClosingReceiptScreen(receipt: r));
       expect(find.text('كافيه الورد'), findsOneWidget);
       expect(find.text('إدارة وتنظيم بواسطة مساعد الإدارة'), findsOneWidget);
-      expect(find.byKey(const ValueKey('receipt-share-text')), findsOneWidget);
-      expect(find.byKey(const ValueKey('receipt-share-image')), findsOneWidget);
+      // الأزرار تحت الإيصال: ListView بيبني بالكسل، فلازم نوصلهم الأول.
+      for (final k in const ['receipt-share-text', 'receipt-share-image']) {
+        await tester.scrollUntilVisible(find.byKey(ValueKey(k)), 200,
+            scrollable: find.byType(Scrollable).first);
+        expect(find.byKey(ValueKey(k)), findsOneWidget);
+      }
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000)); // نرجع لأول الإيصال
+      await tester.pump();
 
       final boundary = tester
           .element(find.byKey(const ValueKey('receipt-boundary')))
@@ -284,6 +290,8 @@ void main() {
       await settleStorage(tester);
       final sw = find.byKey(const ValueKey('weekly-summary-switch'));
       await tester.scrollUntilVisible(sw, 200, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(sw); // scrollUntilVisible بيقف والمفتاح على الحافة: الضغطة كانت بتفوت
+      await tester.pump(const Duration(milliseconds: 100));
       expect(tester.widget<SwitchListTile>(sw).value, isTrue);
       await tester.tap(sw);
       await settleStorage(tester);
