@@ -47,6 +47,22 @@ class AttendanceEntry {
       );
 }
 
+/// غياب **مسجّل صراحةً** ليوم معيّن (YYYY-MM-DD). الغياب مش بيتستنتج من «مفيش حضور»:
+/// يوم من غير حضور ومن غير غياب مسجّل = «لسه ما اتسجلش» (مش غياب). المنطق
+/// الموحّد في `AttendanceRules`. تسجيل الغياب مالوش أثر على الراتب.
+class AbsenceEntry {
+  String id;
+  String day;
+  String note;
+
+  AbsenceEntry({required this.id, required this.day, this.note = ''});
+
+  Map<String, dynamic> toJson() => {'id': id, 'day': day, 'note': note};
+
+  factory AbsenceEntry.fromJson(Map<String, dynamic> j) =>
+      AbsenceEntry(id: j['id'], day: j['day'], note: (j['note'] ?? '') as String);
+}
+
 /// دفعة راتب فعلية اتدفعت للعامل.
 class EmployeePayment {
   String id;
@@ -164,6 +180,9 @@ class Employee {
   String idNumber;
   String photoPath;
   List<AttendanceEntry> attendanceLog;
+
+  /// أيام غياب مسجّلة صراحةً (اختياري؛ النسخ القديمة بتتقري فاضية).
+  List<AbsenceEntry> absences;
   List<EmployeePayment> payments;
   List<EmployeeDeduction> deductions;
   List<EmployeeBonus> bonuses;
@@ -200,6 +219,7 @@ class Employee {
     this.idNumber = '',
     this.photoPath = '',
     List<AttendanceEntry>? attendanceLog,
+    List<AbsenceEntry>? absences,
     List<EmployeePayment>? payments,
     List<EmployeeDeduction>? deductions,
     List<EmployeeBonus>? bonuses,
@@ -213,6 +233,7 @@ class Employee {
         advances = advances ?? [],
         attendance = attendance ?? [],
         attendanceLog = attendanceLog ?? [],
+        absences = absences ?? [],
         payments = payments ?? [],
         deductions = deductions ?? [],
         bonuses = bonuses ?? [],
@@ -227,7 +248,6 @@ class Employee {
   }
 
   double get totalAdvances => advances.fold(0, (s, a) => s + a.amount);
-  int get absenceDays => workingDays > attendance.length ? workingDays - attendance.length : 0;
   bool get isMonthly => payType == 'monthly';
   double get salaryDue =>
       isMonthly ? (salaryMonthly / 30 * attendance.length) - totalAdvances : attendancePay - totalAdvances;
@@ -324,10 +344,31 @@ class Employee {
   bool get hasHistory =>
       advances.isNotEmpty ||
       attendance.isNotEmpty ||
+      absences.isNotEmpty ||
       payments.isNotEmpty ||
       deductions.isNotEmpty ||
       bonuses.isNotEmpty ||
       notes.isNotEmpty;
+
+  AbsenceEntry? absenceOn(String day) {
+    for (final a in absences) {
+      if (a.day == day) return a;
+    }
+    return null;
+  }
+
+  bool isAbsentOn(String day) => absenceOn(day) != null;
+
+  /// يسجّل غياب يوم [day] (YYYY-MM-DD). بيرجّع null (ومابيغيّرش حاجة) لو اليوم ده
+  /// متسجّل حضور أو متسجّل غياب بالفعل — التعارض مابيتحلّش بصمت: لازم إلغاء
+  /// السجل الأول بسبب (سجل التصحيحات).
+  AbsenceEntry? markAbsence(String day, {String note = ''}) {
+    if (attendance.contains(day) || isAbsentOn(day)) return null;
+    final en = AbsenceEntry(
+        id: 'abs_${day}_${DateTime.now().microsecondsSinceEpoch}', day: day, note: note.trim());
+    absences.add(en);
+    return en;
+  }
 
   /// يسجّل حضور اليوم بوقت حقيقي، ويزامن قائمة `attendance` (بدون تكرار).
   AttendanceEntry markAttendance(DateTime when) {
@@ -392,6 +433,7 @@ class Employee {
         'idNumber': idNumber,
         'photoPath': photoPath,
         'attendanceLog': attendanceLog.map((a) => a.toJson()).toList(),
+        if (absences.isNotEmpty) 'absences': absences.map((a) => a.toJson()).toList(),
         'payments': payments.map((p) => p.toJson()).toList(),
         'deductions': deductions.map((d) => d.toJson()).toList(),
         'bonuses': bonuses.map((b) => b.toJson()).toList(),
@@ -420,6 +462,7 @@ class Employee {
       idNumber: j['idNumber'] ?? '',
       photoPath: j['photoPath'] ?? '',
       attendanceLog: listOf('attendanceLog', AttendanceEntry.fromJson),
+      absences: listOf('absences', AbsenceEntry.fromJson),
       payments: listOf('payments', EmployeePayment.fromJson),
       deductions: listOf('deductions', EmployeeDeduction.fromJson),
       bonuses: listOf('bonuses', EmployeeBonus.fromJson),

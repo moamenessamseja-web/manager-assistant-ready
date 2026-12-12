@@ -1,3 +1,5 @@
+import '../services/attendance_rules.dart';
+
 /// حركة نقدية يدوية داخل الشيفت: دخل آخر أو مصروف تشغيل.
 class CashEntry {
   final String id;
@@ -232,6 +234,10 @@ class DailyClosing {
   ShiftTotals outsideShifts;
   String note;
 
+  /// كشف الحضور/الغياب وقت التجميع (اختياري: الإقفالات القديمة = null ومابتتأثرش).
+  /// الغياب هنا = **المسجّل صراحةً** بس (مش «مفيش حضور»).
+  DayAttendance? attendance;
+
   DailyClosing({
     required this.id,
     required this.businessDate,
@@ -241,6 +247,7 @@ class DailyClosing {
     required this.totals,
     this.outsideShifts = const ShiftTotals(),
     this.note = '',
+    this.attendance,
   });
 
   Map<String, dynamic> toJson() => {
@@ -252,6 +259,7 @@ class DailyClosing {
         'totals': totals.toJson(),
         'outsideShifts': outsideShifts.toJson(),
         'note': note,
+        if (attendance != null) 'attendance': attendance!.toJson(),
       };
 
   factory DailyClosing.fromJson(Map<String, dynamic> j) => DailyClosing(
@@ -265,5 +273,8 @@ class DailyClosing {
             ? const ShiftTotals()
             : ShiftTotals.fromJson(Map<String, dynamic>.from(j['outsideShifts'] as Map)),
         note: (j['note'] ?? '') as String,
+        attendance: j['attendance'] is Map
+            ? DayAttendance.fromJson(Map<String, dynamic>.from(j['attendance'] as Map))
+            : null,
       );
 }
