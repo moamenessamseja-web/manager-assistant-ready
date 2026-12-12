@@ -181,10 +181,22 @@ The verbatim owner brief and the later shift-closing correction are preserved in
 | Direct WhatsApp-to-number send | Deferred by product decision (needs owner decision) |
 
 
+## Phase 6 — receipt image + Friday summary + week insights (session 19, 2026-12-12)
+| Item | Status |
+|---|---|
+| Closing receipt as text (shared source with the image) | Implemented, CI green (build-156), not device-tested |
+| Closing receipt as PNG (RepaintBoundary -> temp file -> share) with café name/logo + «إدارة وتنظيم بواسطة مساعد الإدارة» | Implemented; PNG generation covered by test, share sheet/look not device-tested |
+| Receipt for already-closed shifts / daily closing | Not started (needs decision: numbers would be "now", not "at close") |
+| Friday 10:00 notification, fixed text, no numbers (8 pre-scheduled instants, refreshed on app start) | Implemented, CI green (fake backend), not device-tested (needs notification + exact-alarm permission) |
+| Switch «ملخص الجمعة» (default ON) | Implemented, CI green, not device-tested |
+| Notification tap opens the weekly report | Not started (tap just opens the app) |
+| Weekly report: best sales day (closed shifts, cash+credit) | Implemented, CI green, not device-tested |
+| Weekly report: explicit absence days per employee | Implemented, CI green, not device-tested |
+
 ## Phase 5 — «وصّي الموردين» (session 18, 2026-12-12)
 | Item | Status |
 |---|---|
-| Group outstanding shortages (pending/ordered) by supplier + «بدون مورد» group | Implemented, CI green (build-153), not device-tested |
+| Group outstanding shortages (pending/ordered) by supplier + «بدون مورد» group | Implemented (build-153); owner-confirmed on device (general "good") |
 | Per-supplier message preview (item/qty/unit/note, selectable items) | Implemented, CI green, not device-tested |
 | Share / copy of the previewed text | Implemented (SharePlus + clipboard); share sheet not covered by tests, not device-tested |
 | «تم الطلب» after owner confirmation (pending -> ordered, history note) | Implemented, CI green, not device-tested |

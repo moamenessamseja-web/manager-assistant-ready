@@ -1,3 +1,8 @@
+# Handoff — SESSION 19 (2026-12-12) — read this block first
+- **Newest CI-green: `build-156` = `fedcb2b`** on `feature/phase6-receipt-friday` (run #156; SHA-256 40063f13…451f; **not device-tested**). Last owner-confirmed on device: `build-153` (`1313999`, Phase 5, owner said good).
+- Phase 6 in code: closing receipt text+PNG (from the handover sheet), Friday 10:00 fixed-text notification (8 pre-scheduled absolute instants, switch in notification settings, default ON), weekly-report lines (best sales day + explicit absences per employee).
+- Do not: use `matchDateTimeComponents`/wall-clock-in-`tz.local` scheduling (tz.local is UTC); infer absence from missing attendance; put numbers in the Friday notification; merge to main. Phase 7 (icon) needs owner approval before touching the workflow/signing. Token in `cloud` should be rotated.
+
 # Handoff — SESSION 18 (2026-12-12) — read this block first
 - **Newest CI-green: `build-153` = `1313999`** on `feature/phase5-supplier-orders` (run #153: analyze + tests + APK passed; SHA-256 fc223138…b06f; **not device-tested**). Last owner-confirmed on device: `build-152` (`8909872`, Phase 4 complete; owner said it is good).
 - Phase 5 («وصّي الموردين») done in code: shortages grouped by supplier -> message preview -> share/copy -> confirmed «تم الطلب» (pending -> ordered only). Entry: النواقص -> «وصّي الموردين».

@@ -1,3 +1,8 @@
+# Session 19 — 2026-12-12 (branch feature/phase6-receipt-friday)
+- `e2e596e` Phase 6: `ClosingReceipt` + `ClosingReceiptScreen` (text/PNG share), `WeeklyDigest` (Friday 10:00 series) + `NotificationPrefs.weeklySummary` + settings switch + `NotificationService.cancelSeries`, `WeekInsights` + two lines in the weekly report, `phase6_receipt_friday_test.dart`. Run #154 failed (unused import).
+- `66dbba3` remove unused import. Run #155 failed (2 test-mechanics failures).
+- `fedcb2b` tests: scroll to lazily built buttons / fully reveal the switch. Run #156 GREEN -> `build-156`. Not device-tested.
+
 # Session 18 — 2026-12-12 (branch feature/phase5-supplier-orders)
 - `1313999` Phase 5 «وصّي الموردين»: `SupplierOrders` (group / renderText / markOrdered), `SupplierOrdersScreen` + `SupplierOrderPreviewScreen`, entry button in النواقص, event notes in the shortage history dialog, new `phase5_supplier_orders_test.dart`. Run #153 GREEN -> `build-153`. Not device-tested.
 
