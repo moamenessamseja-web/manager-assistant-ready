@@ -6,7 +6,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import '../design/app_theme.dart';
 import '../design/tokens.dart';
 import '../services/app_error_service.dart';
 import '../services/closing_receipt.dart';
