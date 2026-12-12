@@ -12,6 +12,7 @@ class NotificationPrefs {
   static const kSuppliers = 'notif_cat_suppliers';
   static const kRules = 'notif_cat_rules';
   static const kLead = 'notif_lead_minutes';
+  static const kWeekly = 'notif_weekly_summary';
 
   /// القيم المسموحة للتنبيه المبكر (بالدقائق).
   static const List<int> leadOptions = [0, 10, 30, 60];
@@ -21,11 +22,15 @@ class NotificationPrefs {
   static bool rules = true;
   static int leadMinutes = 0;
 
+  /// إشعار «ملخص أسبوعك جاهز» (الجمعة ١٠ ص). مفعّل افتراضيًا.
+  static bool weeklySummary = true;
+
   static Future<void> init() async {
     final p = await SharedPreferences.getInstance();
     reminders = p.getBool(kReminders) ?? true;
     suppliers = p.getBool(kSuppliers) ?? true;
     rules = p.getBool(kRules) ?? true;
+    weeklySummary = p.getBool(kWeekly) ?? true;
     final l = p.getInt(kLead) ?? 0;
     leadMinutes = leadOptions.contains(l) ? l : 0;
   }
@@ -57,6 +62,13 @@ class NotificationPrefs {
         reminders = value;
         await p.setBool(kReminders, value);
     }
+  }
+
+  static Future<void> setWeeklySummary(bool value) async {
+    final p = await SharedPreferences.getInstance();
+    final ok = await p.setBool(kWeekly, value);
+    if (!ok) throw StateError('فشل حفظ إعداد ملخص الجمعة');
+    weeklySummary = value;
   }
 
   static Future<void> setLeadMinutes(int minutes) async {

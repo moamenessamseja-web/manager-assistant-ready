@@ -14,6 +14,7 @@ import 'services/chat_history_service.dart';
 import 'services/cafe_profile_service.dart';
 import 'screens/main_shell.dart';
 import 'app_shell.dart';
+import 'services/weekly_digest.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,6 +40,7 @@ Future<void> main() async {
     await NotificationService.init();
     await NotificationService.requestPermission();
     await ReminderService.rescheduleAllActive();
+    await WeeklyDigest.sync();
     await RulesService.checkAndTrigger();
   } catch (e, st) {
     AppErrorService.log('startup', e, st);

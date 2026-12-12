@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 import '../services/notification_prefs.dart';
 import '../services/notification_service.dart';
+import '../services/weekly_digest.dart';
 
 /// إعدادات الإشعارات — بتضبط **سلوك** الإشعارات الجاية. (مركز الإشعارات/الجرس
 /// شاشة منفصلة بتعرض السجل والحالة.) كل خيار هنا بيتحفظ وبيأثر فعليًا على
@@ -48,6 +49,14 @@ class _NotificationSettingsScreenState
 
   Future<void> _toggle(String category, bool v) async {
     await NotificationPrefs.setCategory(category, v);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleWeekly(bool v) async {
+    await NotificationPrefs.setWeeklySummary(v);
+    try {
+      await WeeklyDigest.sync();
+    } catch (_) {}
     if (mounted) setState(() {});
   }
 
@@ -131,6 +140,14 @@ class _NotificationSettingsScreenState
             subtitle: const Text('زي «كل أول الشهر فكرني بالإيجار»'),
             value: NotificationPrefs.rules,
             onChanged: (v) => _toggle('rules', v),
+          ),
+          SwitchListTile(
+            key: const ValueKey('weekly-summary-switch'),
+            title: const Text('ملخص الجمعة'),
+            subtitle: const Text(
+                'إشعار كل جمعة ١٠ صباحًا «ملخص أسبوعك جاهز» من غير أرقام — الأرقام بتظهر لما تفتح تقرير الأسبوع'),
+            value: NotificationPrefs.weeklySummary,
+            onChanged: _toggleWeekly,
           ),
           const SizedBox(height: AppSpace.x3),
           const Padding(

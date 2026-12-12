@@ -160,5 +160,12 @@ class NotificationService {
     }
   }
 
+  /// يلغي سلسلة بـ id أساسي ثابت (زي ملخص الجمعة).
+  static Future<void> cancelSeries(int baseId, {required int max}) async {
+    for (var i = 0; i < max; i++) {
+      await backend.cancel(seriesId(baseId, i));
+    }
+  }
+
   static Future<List<PendingNotificationRequest>> pending() => plugin.pendingNotificationRequests();
 }

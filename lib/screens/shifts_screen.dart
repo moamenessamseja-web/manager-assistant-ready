@@ -11,6 +11,9 @@ import '../services/closing_service.dart';
 import '../services/day_start_prefs.dart';
 import '../services/shift_handover.dart';
 import '../services/storage_service.dart';
+import '../services/cafe_profile_service.dart';
+import '../services/closing_receipt.dart';
+import 'closing_receipt_screen.dart';
 import 'form_sheet.dart';
 import 'void_dialog.dart';
 import 'receivables_screen.dart' show parseMoney;
@@ -887,6 +890,18 @@ class _HandoverSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpace.x3),
+          OutlinedButton.icon(
+            key: const ValueKey('open-closing-receipt'),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => ClosingReceiptScreen(
+                receipt: ClosingReceipt.forShift(shift, handover,
+                    businessName: CafeProfileService.displayName, custodianName: custodianName),
+              ),
+            )),
+            icon: const Icon(Icons.receipt_long_outlined),
+            label: const Text('إيصال القفل (نص / صورة)'),
+          ),
+          const SizedBox(height: AppSpace.x2),
           FilledButton(onPressed: () => Navigator.pop(context), child: const Text('تم')),
         ]),
       ),

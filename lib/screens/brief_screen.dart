@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/attendance_rules.dart';
+import '../services/week_insights.dart';
 import '../services/storage_service.dart';
 import '../services/app_state.dart';
 import '../design/tokens.dart';
@@ -83,6 +84,9 @@ class _BriefScreenState extends State<BriefScreen> {
                   x.businessDate.compareTo(weekTo) <= 0)
               .length;
           final todayStr = today.toIso8601String().substring(0, 10);
+          final bestDay = WeekInsights.bestSalesDay(allShifts, weekFrom, weekTo);
+          final weekAbsences = WeekInsights.absences(allEmployees,
+              AttendanceRules.dayKey(weekStartSaturday(now)), AttendanceRules.dayKey(today));
           // قاعدة موحّدة (AttendanceRules): «لسه ما سجلوش» ≠ «غياب مسجّل».
           final absent = es
               .where((e) => AttendanceRules.statusOn(e, todayStr) == AttendanceStatus.unrecorded)
@@ -246,6 +250,34 @@ class _BriefScreenState extends State<BriefScreen> {
                           ),
                         ],
                       ),
+              ),
+
+              // لمحات الأسبوع: سطرين (أكتر يوم مبيعات + غياب كل موظف).
+              const SizedBox(height: AppSpace.x4),
+              AppSectionHeader(title: 'لمحات الأسبوع (من السبت)'),
+              AppCard(
+                key: const ValueKey('week-insights'),
+                padding: const EdgeInsets.all(AppSpace.x4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      bestDay == null
+                          ? 'أكتر يوم مبيعات: مفيش مبيعات في شيفتات مقفولة هذا الأسبوع.'
+                          : 'أكتر يوم مبيعات: ${bestDay.weekdayName} ${bestDay.businessDate} — ${money(bestDay.amount)} (كاش + آجل)',
+                      key: const ValueKey('best-sales-day'),
+                      style: AppText.body.copyWith(fontSize: 14),
+                    ),
+                    const SizedBox(height: AppSpace.x2),
+                    Text(
+                      weekAbsences.isEmpty
+                          ? 'غياب مسجّل: مفيش غياب مسجّل هذا الأسبوع.'
+                          : 'غياب مسجّل (أيام): ${WeekInsights.absencesLine(weekAbsences)}',
+                      key: const ValueKey('week-absences'),
+                      style: AppText.body.copyWith(fontSize: 14),
+                    ),
+                  ],
+                ),
               ),
 
               // Employees
