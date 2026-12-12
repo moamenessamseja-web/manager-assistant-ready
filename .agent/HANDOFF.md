@@ -1,3 +1,9 @@
+# Handoff — SESSION 17 (2026-12-12) — read this block first
+- **Trust: `build-151` = `806c61b`** (owner installed manually, worked). Session 17 code is on `feature/phase4-shift-handover` but **UNVERIFIED until the CI run for the pushed SHA is green** (no local Dart SDK; only a bracket check ran). Check the run before claiming anything.
+- Owner decisions (2026-12-11): item 1 YES (opening line); item 5 = explicit absence recorded on the employee screen, one unified rule (absence is never inferred from "no attendance"); item 7 = approved design + day reopen allowed + extra confirmation before reopening.
+- Built: `AttendanceRules` (present / absent-recorded / unrecorded), `Employee.absences` + "غياب" action + rows in attendance tab, `DailyClosing.attendance` snapshot (+ stale on change), reopen last shift / last day with mandatory reason and full old snapshot in the audit log, opening line «اتقفل على X وبتفتح بـ Y (فرق Z)». Today/Brief/assistant now say "لسه ما سجلوش" vs "غياب مسجّل".
+- Known limits: attendance keys are the **calendar** day (pre-existing), while day close uses the business date, so a check-in after midnight but before day start lands on the next calendar key. Absence has no effect on pay. Lateness is not modelled. Not device-tested. Token in `cloud` should be rotated.
+
 # Handoff — SESSION 16 (2026-12-10) — read this block first
 - **Newest CI-green: `build-151` = `806c61b`** on branch `feature/phase4-shift-handover` (not device-tested). Last owner-confirmed on device: `build-150` (`da514d9`).
 - Phase 4 done in code: items 2, 3, 4, 6 (time picker for day start, mandatory reason on cash variance, optional shift fields, handover sheet). NOT done: item 1 (optional line), item 5 (absence: needs owner rule), item 7 (reopen with audit: design approval first).

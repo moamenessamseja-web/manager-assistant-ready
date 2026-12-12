@@ -1,3 +1,6 @@
+# Session 17 — 2026-12-12 (branch feature/phase4-shift-handover)
+- Phase 4 items 1, 5, 7 implemented per owner decisions: opening handover line; explicit absences with unified `AttendanceRules` (Today badge, Brief row, assistant `absent_today`, day-close snapshot); reopen last shift / last consolidated day with mandatory reason + full old snapshot in the audit log (`action: reopen`, ownerType `shift`/`day`); shift reopen clears closedAt/snapshot/counted/note so the new close is computed from the records; day close becomes stale on shift or attendance change; `StorageService.removeDailyClosing`. New tests: `test/phase4_absence_reopen_test.dart`. CI result: see IMPLEMENTATION_STATE (pending at time of writing).
+
 # Session 16 — 2026-12-10 (branch feature/phase4-shift-handover)
 - `806c61b` Phase 4: full time-picker for day start (hour+minute, new pref `business_day_start_minute`), mandatory reason when counted != expected (UI + service), optional Shift fields (participants, custodian, planned start/end), handover sheet after close. Run #151 GREEN -> `build-151`. Not device-tested.
 

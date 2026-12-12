@@ -1,3 +1,9 @@
+# Session 17 — 2026-12-12 — Phase 4 items 1, 5, 7 (UNVERIFIED until CI)
+- Owner decisions 2026-12-11: item 1 yes; item 5 explicit absence + one unified rule; item 7 approved with day reopen + extra confirmation.
+- Files: `lib/services/attendance_rules.dart` (new), `lib/models/employee.dart` (`AbsenceEntry`, `absences`, `markAbsence`; removed unused derived `absenceDays`), `lib/models/shift.dart` (`DailyClosing.attendance`), `lib/services/closing_service.dart` (handover line, reopen rules + audit builders, stale on attendance change), `lib/services/storage_service.dart` (`removeDailyClosing`), `lib/screens/shifts_screen.dart`, `employee_details_screen.dart`, `today_screen.dart`, `brief_screen.dart`, `audit_log_screen.dart`, `void_dialog.dart` (optional labels), `assistant_controller.dart`.
+- Verification so far: bracket sanity only (`dart_sanity.py`: all OK). Analyze/tests NOT run yet. A WIP branch `wip/phase4-absence-reopen` holds the first partial commit only.
+- Next: read the CI run for the pushed SHA; if RED fix from the log; then ask the owner to device-test: record absence, close/reopen a shift and a day, check the audit log.
+
 # SESSION 16 — 2026-12-10 — Phase 4 (shift handover), branch `feature/phase4-shift-handover`
 
 ## Anchors
