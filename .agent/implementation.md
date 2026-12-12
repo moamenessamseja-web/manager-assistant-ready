@@ -181,13 +181,23 @@ The verbatim owner brief and the later shift-closing correction are preserved in
 | Direct WhatsApp-to-number send | Deferred by product decision (needs owner decision) |
 
 
+## Phase 5 — «وصّي الموردين» (session 18, 2026-12-12)
+| Item | Status |
+|---|---|
+| Group outstanding shortages (pending/ordered) by supplier + «بدون مورد» group | Implemented, CI green (build-153), not device-tested |
+| Per-supplier message preview (item/qty/unit/note, selectable items) | Implemented, CI green, not device-tested |
+| Share / copy of the previewed text | Implemented (SharePlus + clipboard); share sheet not covered by tests, not device-tested |
+| «تم الطلب» after owner confirmation (pending -> ordered, history note) | Implemented, CI green, not device-tested |
+| No effect on supplier accounts | Verified by test (supplier JSON + `balanceDue` unchanged), CI green |
+| Direct WhatsApp-to-number / editable message template | Not started (out of scope) |
+
 ## Phase 4 — shift handover (session 16, 2026-12-10)
 | Item | Status |
 |---|---|
-| Day-start full time picker (hour+minute, ص/م) | Implemented, CI green (build-151), not device-tested |
-| Mandatory reason when counted != expected | Implemented (UI + service), CI green, not device-tested |
-| Shift optional fields (staff, custodian, planned times) | Implemented, CI green, not device-tested |
-| Handover sheet after close | Implemented, CI green, not device-tested |
-| Opening-line info (item 1) | Deferred by product decision (owner to decide) |
-| Absence in day close (item 5) | Not started — needs owner's rule (attendance model lists present days only); lateness not in model |
-| Reopen shift/day with audit (item 7) | Not started — design approval required first |
+| Day-start full time picker (hour+minute, ص/م) | Owner-confirmed on device (build-151/152, no per-feature detail) |
+| Mandatory reason when counted != expected | Owner-confirmed on device (build-151/152, no per-feature detail) |
+| Shift optional fields (staff, custodian, planned times) | Owner-confirmed on device (build-151/152, no per-feature detail) |
+| Handover sheet after close | Owner-confirmed on device (build-151/152, no per-feature detail) |
+| Opening-line info (item 1) | Implemented (build-152); owner-confirmed on device (general "good") |
+| Absence in day close (item 5) | Implemented (build-152, explicit absences + `AttendanceRules`); owner-confirmed on device (general "good"); lateness still not modelled |
+| Reopen shift/day with audit (item 7) | Implemented (build-152); owner-confirmed on device (general "good") |

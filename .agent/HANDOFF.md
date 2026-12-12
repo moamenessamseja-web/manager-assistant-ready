@@ -1,3 +1,8 @@
+# Handoff — SESSION 18 (2026-12-12) — read this block first
+- **Newest CI-green: `build-153` = `1313999`** on `feature/phase5-supplier-orders` (run #153: analyze + tests + APK passed; SHA-256 fc223138…b06f; **not device-tested**). Last owner-confirmed on device: `build-152` (`8909872`, Phase 4 complete; owner said it is good).
+- Phase 5 («وصّي الموردين») done in code: shortages grouped by supplier -> message preview -> share/copy -> confirmed «تم الطلب» (pending -> ordered only). Entry: النواقص -> «وصّي الموردين».
+- Do not: merge to main; make sharing auto-mark items as ordered; add any supplier-account/money effect; send WhatsApp automatically. Phase 6 next (check `NotificationService` timezone/exact-alarm first). Token in `cloud` should be rotated.
+
 # Handoff — SESSION 17 (2026-12-12) — read this block first
 - **Newest CI-green: `build-152` = `8909872`** on `feature/phase4-shift-handover` (run #152: analyze + tests + APK passed; SHA-256 5fa18246…e9af; **not device-tested**). Last owner-confirmed on device: `build-151` (`806c61b`, installed manually).
 - Owner decisions (2026-12-11): item 1 YES (opening line); item 5 = explicit absence recorded on the employee screen, one unified rule (absence is never inferred from "no attendance"); item 7 = approved design + day reopen allowed + extra confirmation before reopening.

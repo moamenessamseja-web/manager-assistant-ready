@@ -1,3 +1,6 @@
+# Session 18 — 2026-12-12 (branch feature/phase5-supplier-orders)
+- `1313999` Phase 5 «وصّي الموردين»: `SupplierOrders` (group / renderText / markOrdered), `SupplierOrdersScreen` + `SupplierOrderPreviewScreen`, entry button in النواقص, event notes in the shortage history dialog, new `phase5_supplier_orders_test.dart`. Run #153 GREEN -> `build-153`. Not device-tested.
+
 # Session 17 — 2026-12-12 (branch feature/phase4-shift-handover)
 - Phase 4 items 1, 5, 7 implemented per owner decisions: opening handover line; explicit absences with unified `AttendanceRules` (Today badge, Brief row, assistant `absent_today`, day-close snapshot); reopen last shift / last consolidated day with mandatory reason + full old snapshot in the audit log (`action: reopen`, ownerType `shift`/`day`); shift reopen clears closedAt/snapshot/counted/note so the new close is computed from the records; day close becomes stale on shift or attendance change; `StorageService.removeDailyClosing`. New tests: `test/phase4_absence_reopen_test.dart`. Run #152 GREEN -> `build-152` (`8909872`). Not device-tested.
 
