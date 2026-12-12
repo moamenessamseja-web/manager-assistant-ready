@@ -7,6 +7,7 @@ import '../models/audit_entry.dart';
 import 'void_dialog.dart';
 import 'package:uuid/uuid.dart';
 import '../models/employee.dart';
+import '../services/attendance_rules.dart';
 import '../services/storage_service.dart';
 import '../design/tokens.dart';
 import '../design/app_theme.dart';
@@ -68,8 +69,36 @@ class _S extends State<EmployeeDetailsScreen> {
       _snack('${e.name} مسجل حاضر النهاردة بالفعل');
       return;
     }
+    final blocked = AttendanceRules.presentBlockedReason(e, AttendanceRules.dayKey(DateTime.now()));
+    if (blocked != null) {
+      _snack(blocked);
+      return;
+    }
     e.markAttendance(DateTime.now());
     await _save(msg: 'تم تسجيل حضور ${e.name} — ${clockTime(DateTime.now())}');
+  }
+
+  /// غياب **مسجّل صراحةً** ليوم (النهاردة افتراضيًا). مالوش أثر على الراتب.
+  /// يوم من غير حضور ومن غير غياب مسجّل = «لسه ما اتسجلش» مش غياب.
+  Future<void> _markAbsence() async {
+    final today = DateTime.now();
+    final first = DateTime(e.startDate.year, e.startDate.month, e.startDate.day);
+    final picked = await showDialog<({String day, String note})>(
+      context: context,
+      builder: (_) => _AbsenceDialog(
+        name: e.name,
+        first: first.isAfter(today) ? today : first,
+        last: today,
+      ),
+    );
+    if (picked == null || !mounted) return;
+    final blocked = AttendanceRules.absentBlockedReason(e, picked.day);
+    if (blocked != null) {
+      _snack(blocked);
+      return;
+    }
+    e.markAbsence(picked.day, note: picked.note);
+    await _save(msg: 'تم تسجيل غياب ${e.name} — ${picked.day}');
   }
 
   Future<void> _markCheckout() async {
@@ -708,7 +737,7 @@ class _S extends State<EmployeeDetailsScreen> {
         const SizedBox(height: AppSpace.x3),
         Row(children: [
           _act(Icons.volunteer_activism_outlined, 'إكرامية', AppColors.success, _addTip),
-          const Expanded(child: SizedBox()),
+          _act(Icons.event_busy_outlined, 'غياب', AppColors.danger, _markAbsence),
           const Expanded(child: SizedBox()),
           const Expanded(child: SizedBox()),
         ]),
@@ -852,7 +881,7 @@ class _S extends State<EmployeeDetailsScreen> {
       ];
     }
     return [
-      AppSectionHeader(title: 'سجل الحضور', trailing: Text('${rows.length} يوم', style: AppText.caption)),
+      AppSectionHeader(title: 'سجل الحضور والغياب', trailing: Text('${rows.length} يوم', style: AppText.caption)),
       const SizedBox(height: AppSpace.x2),
       AppCard(
         padding: EdgeInsets.zero,
@@ -869,23 +898,29 @@ class _S extends State<EmployeeDetailsScreen> {
       for (final day in e.attendance)
         _AttRow(day: day, checkIn: byDay[day]?.checkIn, checkOut: byDay[day]?.checkOut),
     ];
+    for (final a in e.absences) {
+      rows.add(_AttRow(day: a.day, absent: true, note: a.note));
+    }
     rows.sort((a, b) => b.day.compareTo(a.day));
     return rows;
   }
 
   Widget _attendanceRow(_AttRow r) {
     final parsed = DateTime.tryParse(r.day);
-    final timeLabel = (r.checkIn == null && r.checkOut == null)
-        ? 'الوقت غير متوفر'
-        : 'دخول ${r.checkIn != null ? clockTime(r.checkIn!) : '—'}'
-            '${r.checkOut != null ? ' · خروج ${clockTime(r.checkOut!)}' : ''}';
+    final timeLabel = r.absent
+        ? 'غياب مسجّل${r.note.isEmpty ? '' : ' · ${r.note}'}'
+        : (r.checkIn == null && r.checkOut == null)
+            ? 'الوقت غير متوفر'
+            : 'دخول ${r.checkIn != null ? clockTime(r.checkIn!) : '—'}'
+                '${r.checkOut != null ? ' · خروج ${clockTime(r.checkOut!)}' : ''}';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.x4, vertical: AppSpace.x3),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border, width: 0.5)),
       ),
       child: Row(children: [
-        const Icon(Icons.check_circle_outline, size: AppIconSize.md, color: AppColors.success),
+        Icon(r.absent ? Icons.event_busy_outlined : Icons.check_circle_outline,
+            size: AppIconSize.md, color: r.absent ? AppColors.danger : AppColors.success),
         const SizedBox(width: AppSpace.x3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -893,14 +928,24 @@ class _S extends State<EmployeeDetailsScreen> {
                 style: AppText.body.copyWith(fontSize: 14)),
             Text(timeLabel,
                 style: AppText.caption.copyWith(
-                    color: r.hasTime ? AppColors.textSecondary : AppColors.textDisabled)),
+                    color: (r.hasTime || r.absent) ? AppColors.textSecondary : AppColors.textDisabled)),
           ]),
         ),
         IconButton(
           icon: const Icon(Icons.delete_outline, size: 18),
           color: AppColors.danger,
           visualDensity: VisualDensity.compact,
-          onPressed: () => _voidRecord(
+          onPressed: () => r.absent
+              ? _voidRecord(
+                  'absence',
+                  'سجل غياب',
+                  null,
+                  r.day,
+                  e.absenceOn(r.day)?.toJson() ?? {'day': r.day},
+                  r.day,
+                  () => e.absences.removeWhere((a) => a.day == r.day),
+                )
+              : _voidRecord(
             'attendance',
             'سجل حضور',
             null,
@@ -1095,6 +1140,7 @@ class _S extends State<EmployeeDetailsScreen> {
             _infoRow('العنوان', e.address.isEmpty ? '—' : e.address),
             _infoRow('الرقم القومي', e.idNumber.isEmpty ? '—' : e.idNumber),
             _infoRow('أيام الحضور', '${e.attendance.length} يوم'),
+            _infoRow('أيام الغياب المسجّلة', '${e.absences.length} يوم'),
             _infoRow('الحالة', e.archived ? 'مؤرشف' : 'نشط'),
           ]),
         ),
@@ -1142,6 +1188,76 @@ class _AttRow {
   final String day;
   final DateTime? checkIn;
   final DateTime? checkOut;
-  const _AttRow({required this.day, this.checkIn, this.checkOut});
+
+  /// صف غياب مسجّل صراحةً (مش حضور).
+  final bool absent;
+  final String note;
+  const _AttRow(
+      {required this.day, this.checkIn, this.checkOut, this.absent = false, this.note = ''});
   bool get hasTime => checkIn != null || checkOut != null;
+}
+
+/// حوار تسجيل غياب: اليوم (افتراضيًا النهاردة) + ملاحظة اختيارية. الحوار هو
+/// اللي بيملك الـ controller وبيقفله في dispose.
+class _AbsenceDialog extends StatefulWidget {
+  final String name;
+  final DateTime first;
+  final DateTime last;
+  const _AbsenceDialog({required this.name, required this.first, required this.last});
+
+  @override
+  State<_AbsenceDialog> createState() => _AbsenceDialogState();
+}
+
+class _AbsenceDialogState extends State<_AbsenceDialog> {
+  final _note = TextEditingController();
+  late DateTime _day = widget.last;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pick() async {
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _day,
+      firstDate: widget.first,
+      lastDate: widget.last,
+    );
+    if (d != null) setState(() => _day = d);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final key = AttendanceRules.dayKey(_day);
+    return AlertDialog(
+      title: Text('تسجيل غياب ${widget.name}'),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          OutlinedButton.icon(
+            onPressed: _pick,
+            icon: const Icon(Icons.calendar_today_outlined, size: 18),
+            label: Text('اليوم: $key'),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _note,
+            decoration: const InputDecoration(labelText: 'ملاحظة (اختياري)'),
+          ),
+          const SizedBox(height: 8),
+          const Text('تسجيل الغياب مالوش أثر على الراتب. مجرد سجل صريح بالغياب.',
+              style: TextStyle(fontSize: 12)),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('تراجع')),
+        TextButton(
+          onPressed: () => Navigator.pop(context, (day: key, note: _note.text.trim())),
+          child: const Text('سجّل الغياب', style: TextStyle(color: AppColors.danger)),
+        ),
+      ],
+    );
+  }
 }

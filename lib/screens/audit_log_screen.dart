@@ -10,12 +10,19 @@ import '../services/storage_service.dart';
 class AuditLogScreen extends StatelessWidget {
   const AuditLogScreen({super.key});
 
-  static const _owner = {'employee': 'موظف', 'supplier': 'مورد', 'customer': 'عميل'};
+  static const _owner = {
+    'employee': 'موظف',
+    'supplier': 'مورد',
+    'customer': 'عميل',
+    'shift': 'شيفت',
+    'day': 'إقفال',
+  };
 
   /// نوع التصحيح بالكلمات (مش بالأيقونة بس).
   static String _kind(String action) => switch (action) {
         'edit' => 'تعديل',
         'delete_account' => 'حذف حساب',
+        'reopen' => 'إعادة فتح',
         _ => 'إلغاء',
       };
 
@@ -39,7 +46,10 @@ class AuditLogScreen extends StatelessWidget {
                     for (final a in list)
                       Card(
                         child: ListTile(
-                          leading: Icon(a.isEdit ? Icons.edit_note : Icons.undo,
+                          leading: Icon(
+                              a.isEdit
+                                  ? Icons.edit_note
+                                  : (a.action == 'reopen' ? Icons.lock_open : Icons.undo),
                               color: AppColors.warning),
                           title: Text(
                               '${_kind(a.action)} — ${_owner[a.ownerType] ?? ''} ${a.ownerName}: ${a.summary}'),

@@ -4,6 +4,7 @@ import '../models/customer.dart';
 import '../models/employee.dart';
 import '../models/supplier.dart';
 import '../models/rule.dart';
+import 'attendance_rules.dart';
 import 'storage_service.dart';
 import 'reminder_service.dart';
 import 'local_command_parser.dart';
@@ -991,6 +992,8 @@ class AssistantController {
     if (!resolved.ok) return resolved.message!;
     final e = resolved.value!;
     final now = DateTime.now();
+    final blocked = AttendanceRules.presentBlockedReason(e, AttendanceRules.dayKey(now));
+    if (blocked != null) return '⚠️ $blocked';
     final entry = e.markAttendance(now);
     await StorageService.saveEmployee(e);
     final time = entry.checkIn == null
@@ -1328,18 +1331,28 @@ class AssistantController {
         final emps =
             StorageService.employees().where((e) => !e.archived).toList();
         final todayStr = today.toIso8601String().substring(0, 10);
-        final absent =
-            emps.where((e) => !e.attendance.contains(todayStr)).toList();
+        // قاعدة موحّدة: «لسه ما سجلوش» (مش غياب) منفصلة عن «غياب مسجّل».
+        final absent = emps
+            .where((e) => AttendanceRules.statusOn(e, todayStr) == AttendanceStatus.unrecorded)
+            .toList();
+        final recordedAbsent = emps
+            .where((e) => AttendanceRules.statusOn(e, todayStr) == AttendanceStatus.absent)
+            .toList();
+        final absentLine = recordedAbsent.isEmpty
+            ? ''
+            : '\nغياب مسجّل: ${recordedAbsent.map((e) => e.name).join('، ')}';
         if (absent.isEmpty) {
           await ConversationContextService.clearLastPeople();
-          return 'كل العاملين سجلوا حضورهم النهاردة. ✅';
+          return recordedAbsent.isEmpty
+              ? 'كل العاملين سجلوا حضورهم النهاردة. ✅'
+              : 'مفيش حد لسه ما سجلش حضور.$absentLine';
         }
         // §4: نحفظ الأشخاص بمعرّفات سجلاتهم الثابتة عشان «سجلهم حضور» يتنفّذ
         // على السجلات الصحيحة نفسها، مش بالاعتماد على الاسم الظاهر.
         await ConversationContextService.setLastPeople(
           absent.map((e) => ContextPerson(id: e.id, name: e.name)).toList(),
         );
-        return 'لسه ما سجلوش حضور النهاردة:\n${absent.map((e) => '• ${e.name}').join('\n')}';
+        return 'لسه ما سجلوش حضور النهاردة:\n${absent.map((e) => '• ${e.name}').join('\n')}$absentLine';
 
       case 'supplier_balance':
         final name = d['person'] ?? '';

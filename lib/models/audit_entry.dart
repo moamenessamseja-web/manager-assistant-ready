@@ -4,10 +4,11 @@ class AuditEntry {
   final String id;
   final DateTime at;
 
-  /// 'void' إلغاء حركة · 'delete_account' حذف حساب كامل (لقطة كاملة)
+  /// 'void' إلغاء حركة · 'delete_account' حذف حساب كامل (لقطة كاملة) ·
+  /// 'reopen' إعادة فتح شيفت/يوم مقفول (اللقطة القديمة كاملة في [original])
   final String action;
 
-  /// 'employee' | 'supplier' | 'customer'
+  /// 'employee' | 'supplier' | 'customer' | 'shift' | 'day'
   final String ownerType;
   final String ownerId;
   final String ownerName;

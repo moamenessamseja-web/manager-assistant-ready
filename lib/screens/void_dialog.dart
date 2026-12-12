@@ -10,10 +10,19 @@ import 'receivables_screen.dart' show parseMoney;
 /// بيسأل عن سبب إلغاء حركة مالية (إجباري). الحركة مش بتتمسح من التاريخ:
 /// بتتحفظ كاملة في «سجل التصحيحات» مع السبب والوقت.
 Future<String?> askCorrectionReason(BuildContext context,
-        {required String title, required String summary}) =>
+        {required String title,
+        required String summary,
+        String? note,
+        String reasonLabel = 'سبب الإلغاء (مطلوب)',
+        String confirmLabel = 'إلغاء الحركة'}) =>
     showDialog<String>(
       context: context,
-      builder: (_) => _ReasonDialog(title: title, summary: summary),
+      builder: (_) => _ReasonDialog(
+          title: title,
+          summary: summary,
+          note: note,
+          reasonLabel: reasonLabel,
+          confirmLabel: confirmLabel),
     );
 
 /// الحوار هو اللي بيملك الـ controller وبيعمل له dispose في State.dispose —
@@ -22,7 +31,15 @@ Future<String?> askCorrectionReason(BuildContext context,
 class _ReasonDialog extends StatefulWidget {
   final String title;
   final String summary;
-  const _ReasonDialog({required this.title, required this.summary});
+  final String? note;
+  final String reasonLabel;
+  final String confirmLabel;
+  const _ReasonDialog(
+      {required this.title,
+      required this.summary,
+      this.note,
+      this.reasonLabel = 'سبب الإلغاء (مطلوب)',
+      this.confirmLabel = 'إلغاء الحركة'});
 
   @override
   State<_ReasonDialog> createState() => _ReasonDialogState();
@@ -48,17 +65,18 @@ class _ReasonDialogState extends State<_ReasonDialog> {
           children: [
             Text(widget.summary),
             const SizedBox(height: 8),
-            const Text(
-              'الحركة مش هتتمسح من التاريخ: هتتحفظ في «سجل التصحيحات» مع السبب '
-              'والوقت، والأرصدة هتتحسب من غيرها.',
-              style: TextStyle(fontSize: 12),
+            Text(
+              widget.note ??
+                  'الحركة مش هتتمسح من التاريخ: هتتحفظ في «سجل التصحيحات» مع السبب '
+                      'والوقت، والأرصدة هتتحسب من غيرها.',
+              style: const TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _ctrl,
               autofocus: true,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(labelText: 'سبب الإلغاء (مطلوب)'),
+              decoration: InputDecoration(labelText: widget.reasonLabel),
             ),
           ],
         ),
@@ -70,7 +88,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
           onPressed: _ctrl.text.trim().length >= 2
               ? () => Navigator.pop(context, _ctrl.text.trim())
               : null,
-          child: const Text('إلغاء الحركة', style: TextStyle(color: AppColors.danger)),
+          child: Text(widget.confirmLabel, style: const TextStyle(color: AppColors.danger)),
         ),
       ],
     );
@@ -86,8 +104,17 @@ Future<bool> voidWithAudit(
   required String summary,
   required AuditEntry Function(String id, String reason, DateTime at) entry,
   required Future<void> Function() apply,
+  String? note,
+  String reasonLabel = 'سبب الإلغاء (مطلوب)',
+  String confirmLabel = 'إلغاء الحركة',
+  String failMessage = 'تعذّر إلغاء الحركة. مفيش حاجة اتغيّرت.',
 }) async {
-  final reason = await askCorrectionReason(context, title: title, summary: summary);
+  final reason = await askCorrectionReason(context,
+      title: title,
+      summary: summary,
+      note: note,
+      reasonLabel: reasonLabel,
+      confirmLabel: confirmLabel);
   if (reason == null) return false;
   final e = entry(const Uuid().v4(), reason, DateTime.now());
   await StorageService.addAudit(e);
@@ -99,7 +126,7 @@ Future<bool> voidWithAudit(
     await StorageService.removeAudit(e.id);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذّر إلغاء الحركة. مفيش حاجة اتغيّرت.')),
+        SnackBar(content: Text(failMessage)),
       );
     }
     return false;

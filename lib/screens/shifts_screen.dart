@@ -6,11 +6,13 @@ import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../models/shift.dart';
 import '../services/app_state.dart';
+import '../services/attendance_rules.dart';
 import '../services/closing_service.dart';
 import '../services/day_start_prefs.dart';
 import '../services/shift_handover.dart';
 import '../services/storage_service.dart';
 import 'form_sheet.dart';
+import 'void_dialog.dart';
 import 'receivables_screen.dart' show parseMoney;
 
 String _m(double v) => money(v);
@@ -129,6 +131,100 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
     );
   }
 
+  String _names(List<AttendanceRef> l) => l.isEmpty ? '—' : l.map((r) => r.name).join('، ');
+
+  // ───────────────────────── إعادة الفتح ─────────────────────────
+
+  Future<bool> _confirmReopen(String title, String body) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('تراجع')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('فاهم، كمّل', style: TextStyle(color: AppColors.danger)),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
+  Future<void> _reopenShift(Shift s) async {
+    final why = ClosingService.reopenShiftBlockedReason(StorageService.shifts(), s);
+    if (why != null) {
+      _snack(why);
+      return;
+    }
+    final hasDaily = StorageService.dailyClosings().any((d) => d.businessDate == s.businessDate);
+    final ok = await _confirmReopen(
+      'إعادة فتح ${s.name}؟',
+      'اللقطة المحفوظة وقت الإقفال هتتبطّل، والشيفت يرجع مفتوح. الحركات المسجّلة فيه '
+      'بتفضل، والقفل الجديد هيتحسب من السجلات من الأول (من غير عدّ مزدوج). '
+      'اللقطة القديمة كاملة هتتحفظ في «سجل التصحيحات».'
+      '${hasDaily ? '\nالإقفال اليومي لليوم ده هيبقى «قديم» تلقائيًا.' : ''}',
+    );
+    if (!ok || !mounted) return;
+    final all = StorageService.shifts();
+    final fresh = all.firstWhere((x) => x.id == s.id);
+    final before = Shift.fromJson(fresh.toJson());
+    final t = before.snapshot ?? const ShiftTotals();
+    final done = await voidWithAudit(
+      context,
+      title: 'سبب إعادة فتح الشيفت',
+      summary: '${s.name} — ${s.businessDate}',
+      note: 'الشيفت هيرجع مفتوح، واللقطة القديمة (الأرقام والكاش المعدود) هتتحفظ كاملة في '
+          '«سجل التصحيحات» مع السبب والوقت.',
+      reasonLabel: 'سبب إعادة الفتح (مطلوب)',
+      confirmLabel: 'أعد الفتح',
+      failMessage: 'تعذّرت إعادة الفتح. مفيش حاجة اتغيّرت.',
+      entry: (id, reason, at) => ClosingService.reopenShiftAudit(before,
+          id: id,
+          reason: reason,
+          at: at,
+          summary:
+              'إقفال ${s.name} (${s.businessDate}) — صافي حركة الكاش ${_m(t.netCashMovement)}'
+              '${before.countedCash == null ? '' : ' · معدود ${_m(before.countedCash!)}'}'),
+      apply: () async => StorageService.saveShift(ClosingService.reopenShift(all, fresh)),
+    );
+    if (done && mounted) _snack('اتفتح ${s.name} تاني. اقفله لما تخلّص.');
+  }
+
+  Future<void> _reopenDay(DailyClosing d) async {
+    final why = ClosingService.reopenDayBlockedReason(StorageService.shifts(), d);
+    if (why != null) {
+      _snack(why);
+      return;
+    }
+    final ok = await _confirmReopen(
+      'إعادة فتح يوم ${d.businessDate}؟',
+      'التجميع اليومي هيتبطّل (والنسخة الكاملة منه هتتحفظ في «سجل التصحيحات»). '
+      'الشيفتات نفسها هتفضل مقفولة بلقطاتها. تقدر تجمّع اليوم من جديد، أو تعيد فتح آخر شيفت.',
+    );
+    if (!ok || !mounted) return;
+    final before = DailyClosing.fromJson(d.toJson());
+    final done = await voidWithAudit(
+      context,
+      title: 'سبب إعادة فتح اليوم',
+      summary: 'يوم ${d.businessDate} — ${d.shiftIds.length} شيفت',
+      note: 'التجميع اليومي هيتشال، والنسخة الكاملة هتتحفظ في «سجل التصحيحات» مع السبب والوقت.',
+      reasonLabel: 'سبب إعادة الفتح (مطلوب)',
+      confirmLabel: 'أعد فتح اليوم',
+      failMessage: 'تعذّرت إعادة الفتح. مفيش حاجة اتغيّرت.',
+      entry: (id, reason, at) => ClosingService.reopenDayAudit(before,
+          id: id,
+          reason: reason,
+          at: at,
+          summary:
+              'إقفال يومي ${d.businessDate} — صافي حركة الكاش ${_m(before.totals.netCashMovement)}'),
+      apply: () => StorageService.removeDailyClosing(d.id),
+    );
+    if (done && mounted) _snack('اتفتح يوم ${d.businessDate}. جمّعه تاني لما تحب.');
+  }
+
   void _dailyDetail(DailyClosing d) {
     final shifts = ClosingService.shiftsOfDay(StorageService.shifts(), d.businessDate);
     final out = d.outsideShifts;
@@ -175,6 +271,16 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
                 ],
               ),
             ),
+          if (d.attendance != null) ...[
+            const Divider(),
+            Text('الحضور والغياب (وقت التجميع)', style: AppText.label),
+            const SizedBox(height: AppSpace.x1),
+            Text('حاضر (${d.attendance!.present.length}): ${_names(d.attendance!.present)}'),
+            Text('غايب — مسجّل (${d.attendance!.absent.length}): ${_names(d.attendance!.absent)}'),
+            Text(
+                'لسه ما اتسجلش (${d.attendance!.unrecorded.length}): ${_names(d.attendance!.unrecorded)} — مش معتبرين غياب.',
+                style: AppText.caption),
+          ],
           const Divider(),
           Text('إجمالي اليوم (مجموع لقطات الشيفتات)', style: AppText.label),
           const SizedBox(height: AppSpace.x2),
@@ -240,10 +346,11 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
     final daily = dailies.where((d) => d.businessDate == date).toList();
     final d = daily.isEmpty ? null : daily.first;
     final anyOpen = shifts.any((s) => !s.isClosed);
-    final stale = d != null && ClosingService.isDailyStale(d, all);
+    final stale = d != null && ClosingService.isDailyStale(d, all, employees: _emps);
     final status = d == null
         ? (anyOpen ? 'فيه شيفت مفتوح' : 'شيفتات مقفولة — لسه ما اتجمّعش')
-        : (stale ? 'الإقفال اليومي قديم (اتغيّرت الشيفتات)' : 'تم الإقفال اليومي');
+        : (stale ? 'الإقفال اليومي قديم (اتغيّرت الشيفتات أو الحضور/الغياب)' : 'تم الإقفال اليومي');
+    final reopenable = shifts.where((s) => ClosingService.canReopenShift(all, s)).toList();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.x3),
@@ -269,8 +376,20 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
                   : null,
               onTap: () => _shiftDetail(s),
             ),
-          Wrap(spacing: AppSpace.x2, children: [
+          Wrap(spacing: AppSpace.x2, runSpacing: AppSpace.x2, children: [
             if (d != null) OutlinedButton(onPressed: () => _dailyDetail(d), child: const Text('عرض الإقفال اليومي')),
+            if (reopenable.isNotEmpty)
+              OutlinedButton.icon(
+                onPressed: () => _reopenShift(reopenable.first),
+                icon: const Icon(Icons.lock_open, size: 18),
+                label: Text('إعادة فتح ${reopenable.first.name}'),
+              ),
+            if (d != null && ClosingService.canReopenDay(all, d))
+              OutlinedButton.icon(
+                onPressed: () => _reopenDay(d),
+                icon: const Icon(Icons.event_busy, size: 18),
+                label: const Text('إعادة فتح اليوم'),
+              ),
             if (!anyOpen && shifts.isNotEmpty && (d == null || stale))
               FilledButton(
                 onPressed: () => _consolidate(date, d),
@@ -427,6 +546,15 @@ class _StartFormState extends State<_StartForm> {
 
   String _fmt(int minutes) => formatDayStart(minutes ~/ 60, minutes % 60);
 
+  /// «اتقفل على X وبتفتح بـ Y (فرق Z)» — بيتحدّث مع الكتابة. null لو مفيش شيفت
+  /// سابق أو الرقم مش صالح (الخطأ بيظهر عند الحفظ).
+  String? _handoverLine() {
+    final txt = _cash.text.trim();
+    final v = txt.isEmpty ? 0.0 : parseMoney(txt);
+    if (v == null) return null;
+    return ClosingService.openingHandoverLine(StorageService.shifts(), v, fmt: _m);
+  }
+
   Future<void> _pickPlanned(bool isStart) async {
     final cur = (isStart ? _plannedStart : _plannedEnd) ?? (isStart ? 8 * 60 : 16 * 60);
     final t = await showTimePicker(
@@ -494,7 +622,9 @@ class _StartFormState extends State<_StartForm> {
           TextField(
               controller: _cash,
               keyboardType: TextInputType.number,
+              onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(labelText: 'الكاش الافتتاحي في الدرج (جنيه)')),
+          if (_handoverLine() != null) Text(_handoverLine()!, style: AppText.caption),
           if (_people.isNotEmpty) ...[
             Text('الموظفين المشاركين (اختياري)', style: AppText.label),
             Wrap(spacing: AppSpace.x2, children: [

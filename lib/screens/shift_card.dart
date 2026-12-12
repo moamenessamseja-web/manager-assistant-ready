@@ -26,6 +26,7 @@ class ShiftStatusCard extends StatelessWidget {
           now: DateTime.now(),
           startHour: dayStart.hour,
           startMinute: dayStart.minute,
+          employees: StorageService.employees(),
         );
         switch (st.kind) {
           case ShiftCardKind.open:

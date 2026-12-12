@@ -341,6 +341,12 @@ class StorageService {
 
   static List<DailyClosing> dailyClosings() =>
       _read('daily_closings', DailyClosing.fromJson);
+  /// إعادة فتح يوم مجمّع: بيشيل الإقفال اليومي (نسخته الكاملة محفوظة في سجل التصحيحات).
+  static Future<void> removeDailyClosing(String id) => _serialize(() async {
+        final x = dailyClosings()..removeWhere((d) => d.id == id);
+        await _write('daily_closings', x.map((d) => jsonEncode(d.toJson())).toList());
+        AppState.instance.notify();
+      });
   static Future<void> saveDailyClosing(DailyClosing d) => _serialize(() =>
       _saveEntity<DailyClosing>('daily_closings', dailyClosings(), d, (x) => x.id, (x) => x.toJson()));
 

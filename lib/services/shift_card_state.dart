@@ -1,3 +1,4 @@
+import '../models/employee.dart';
 import '../models/shift.dart';
 import 'closing_service.dart';
 
@@ -19,6 +20,7 @@ class ShiftCardState {
     required DateTime now,
     required int startHour,
     int startMinute = 0,
+    List<Employee>? employees,
   }) {
     final open = ClosingService.openShiftOf(shifts);
     if (open != null) return ShiftCardState._(ShiftCardKind.open, open);
@@ -30,7 +32,7 @@ class ShiftCardState {
     for (final d in dailies) {
       if (d.businessDate == date) daily = d;
     }
-    if (daily == null || ClosingService.isDailyStale(daily, shifts)) {
+    if (daily == null || ClosingService.isDailyStale(daily, shifts, employees: employees)) {
       return const ShiftCardState._(ShiftCardKind.closeDay, null);
     }
     return const ShiftCardState._(ShiftCardKind.start, null);

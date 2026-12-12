@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/attendance_rules.dart';
 import '../services/storage_service.dart';
 import '../services/app_state.dart';
 import '../design/tokens.dart';
@@ -82,7 +83,13 @@ class _BriefScreenState extends State<BriefScreen> {
                   x.businessDate.compareTo(weekTo) <= 0)
               .length;
           final todayStr = today.toIso8601String().substring(0, 10);
-          final absent = es.where((e) => !e.attendance.contains(todayStr)).toList();
+          // قاعدة موحّدة (AttendanceRules): «لسه ما سجلوش» ≠ «غياب مسجّل».
+          final absent = es
+              .where((e) => AttendanceRules.statusOn(e, todayStr) == AttendanceStatus.unrecorded)
+              .toList();
+          final recordedAbsent = es
+              .where((e) => AttendanceRules.statusOn(e, todayStr) == AttendanceStatus.absent)
+              .length;
           final pendingCommitments = cs.where((x) => x.status == 'pending').toList();
           final overdueCommitments =
               pendingCommitments.where((x) => x.dueDate.isBefore(today)).toList();
@@ -268,13 +275,18 @@ class _BriefScreenState extends State<BriefScreen> {
                 AppCard(
                   padding: const EdgeInsets.all(AppSpace.x3),
                   child: _InfoRow(
-                    icon: absent.isNotEmpty
+                    icon: (absent.isNotEmpty || recordedAbsent > 0)
                         ? Icons.warning_amber_rounded
                         : Icons.check_circle,
-                    iconColor: absent.isNotEmpty ? AppColors.warning : AppColors.success,
+                    iconColor: (absent.isNotEmpty || recordedAbsent > 0)
+                        ? AppColors.warning
+                        : AppColors.success,
                     label: absent.isNotEmpty
                         ? '${absent.length} من ${es.length} لسه ما سجلوش حضور النهارده'
-                        : 'كل العاملين سجلوا حضورهم ✅',
+                            '${recordedAbsent > 0 ? ' · $recordedAbsent غياب مسجّل' : ''}'
+                        : (recordedAbsent > 0
+                            ? '$recordedAbsent غياب مسجّل · الباقي سجلوا حضورهم'
+                            : 'كل العاملين سجلوا حضورهم ✅'),
                     onTap:
                         absent.isNotEmpty ? () => _showAbsentDialog(context, absent) : null,
                   ),

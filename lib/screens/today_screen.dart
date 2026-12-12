@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/attendance_rules.dart';
 import '../services/storage_service.dart';
 import '../services/app_nav.dart';
 import '../services/app_state.dart';
@@ -61,7 +62,11 @@ class _S extends State<TodayScreen> {
         StorageService.employees().where((e) => !e.archived).toList();
     final attendedToday =
         activeEmployees.where((e) => e.attendance.contains(todayStr)).length;
-    final absentToday = activeEmployees.length - attendedToday;
+    // قاعدة موحّدة: الغياب = المسجّل صراحةً بس. «مفيش حضور» = لسه ما اتسجلش.
+    final absentToday = activeEmployees
+        .where((e) => AttendanceRules.statusOn(e, todayStr) == AttendanceStatus.absent)
+        .length;
+    final unrecordedToday = activeEmployees.length - attendedToday - absentToday;
     final activeSuppliers =
         StorageService.suppliers().where((s) => !s.archived).toList();
     final suppliersDue =
@@ -152,9 +157,11 @@ class _S extends State<TodayScreen> {
                           if (activeEmployees.isNotEmpty)
                             AppBadge(
                               label: absentToday > 0
-                                  ? '$absentToday غياب اليوم'
-                                  : 'الحضور كامل',
-                              kind: absentToday > 0
+                                  ? '$absentToday غياب مسجّل'
+                                  : (unrecordedToday > 0
+                                      ? '$unrecordedToday لسه ما سجلوش حضور'
+                                      : 'الحضور كامل'),
+                              kind: (absentToday + unrecordedToday) > 0
                                   ? BadgeKind.warning
                                   : BadgeKind.success,
                             ),
@@ -264,7 +271,7 @@ class _S extends State<TodayScreen> {
                         onTap: () => _open(context, const StaffScreen()),
                         value: '$attendedToday/${activeEmployees.length}',
                         icon: Icons.people_outline,
-                        color: absentToday > 0
+                        color: (absentToday + unrecordedToday) > 0
                             ? AppSemantic.of(AppMeaning.attention).color
                             : AppSemantic.of(AppMeaning.settled).color,
                       ),

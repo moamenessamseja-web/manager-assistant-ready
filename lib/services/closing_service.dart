@@ -1,7 +1,9 @@
+import '../models/audit_entry.dart';
 import '../models/customer.dart';
 import '../models/employee.dart';
 import '../models/shift.dart';
 import '../models/supplier.dart';
+import 'attendance_rules.dart';
 
 class ClosingException implements Exception {
   final String message;
@@ -150,6 +152,20 @@ class ClosingService {
     return t == null ? 0 : last.expectedCash(t);
   }
 
+  /// سطر التسليم عند فتح شيفت: «اتقفل على X وبتفتح بـ Y (فرق Z)». X = كاش آخر شيفت
+  /// مقفول (المعدود، أو المتوقع لو ما اتعدّش)، Y = الكاش الافتتاحي المكتوب، Z = Y − X.
+  /// null لو مفيش شيفت مقفول قبل كده. [fmt] بيكتب المبلغ (من الواجهة).
+  static String? openingHandoverLine(List<Shift> all, double opening,
+      {required String Function(double) fmt}) {
+    if (closedShifts(all).isEmpty) return null;
+    final x = suggestedOpeningCash(all);
+    final z = opening - x;
+    final tail = z.abs() < varianceEps
+        ? '(من غير فرق)'
+        : (z > 0 ? '(زيادة ${fmt(z)})' : '(عجز ${fmt(-z)})');
+    return 'اتقفل على ${fmt(x)} وبتفتح بـ ${fmt(opening)} $tail';
+  }
+
   static Shift startShift(
     List<Shift> all, {
     required String id,
@@ -288,6 +304,7 @@ class ClosingService {
         ..shiftIds = day.map((s) => s.id).toList()
         ..totals = sum
         ..outsideShifts = outside
+        ..attendance = AttendanceRules.forDay(employees, businessDate)
         ..updatedAt = now
         ..note = note.isEmpty ? existing.note : note;
       return existing;
@@ -300,11 +317,17 @@ class ClosingService {
       totals: sum,
       outsideShifts: outside,
       note: note,
+      attendance: AttendanceRules.forDay(employees, businessDate),
     );
   }
 
   /// الإقفال اليومي ناقص/قديم: اتضاف شيفت للنهار بعده، أو لقطة شيفت اتغيّرت.
-  static bool isDailyStale(DailyClosing d, List<Shift> all) {
+  ///
+  /// لو [employees] اتمرّرت واللقطة ليها كشف حضور: تغيّر الحضور/الغياب المسجّل
+  /// بعد التجميع (تسجيل أو إلغاء) برضه بيخلّي الإقفال قديم. الإقفالات القديمة
+  /// من غير كشف حضور مابتتأثرش.
+  static bool isDailyStale(DailyClosing d, List<Shift> all, {List<Employee>? employees}) {
+    if (_attendanceChanged(d, employees)) return true;
     final day = shiftsOfDay(all, d.businessDate).where((s) => s.isClosed).toList();
     if (day.length != d.shiftIds.length) return true;
     for (final s in day) {
@@ -316,6 +339,105 @@ class ClosingService {
     }
     return !sum.sameAs(d.totals);
   }
+
+  static bool _attendanceChanged(DailyClosing d, List<Employee>? employees) {
+    final saved = d.attendance;
+    if (saved == null || employees == null) return false;
+    final now = AttendanceRules.forDay(employees, d.businessDate);
+    bool same(Set<String> a, Set<String> b) => a.length == b.length && a.containsAll(b);
+    return !same(saved.presentIds, now.presentIds) || !same(saved.absentIds, now.absentIds);
+  }
+
+  // ───────────────────────── إعادة الفتح ─────────────────────────
+
+  /// آخر شيفت اتقفل (بوقت القفل). null لو مفيش.
+  static Shift? lastClosedShift(List<Shift> all) {
+    Shift? last;
+    for (final s in all) {
+      if (!s.isClosed) continue;
+      if (last == null || s.closedAt!.isAfter(last.closedAt!)) last = s;
+    }
+    return last;
+  }
+
+  /// سبب منع إعادة فتح [s] (null = مسموح). المسموح: آخر شيفت مقفول بس، وطالما
+  /// مفيش شيفت مفتوح (يعني ما اتفتحش بعده شيفت).
+  static String? reopenShiftBlockedReason(List<Shift> all, Shift s) {
+    if (!s.isClosed) return 'الشيفت ده مفتوح أصلًا.';
+    if (openShiftOf(all) != null) {
+      return 'فيه شيفت مفتوح دلوقتي. اقفله الأول؛ إعادة الفتح متاحة لآخر شيفت مقفول بس.';
+    }
+    final last = lastClosedShift(all);
+    if (last == null || last.id != s.id) {
+      return 'مينفعش تعيد فتح الشيفت ده: بعده شيفت تاني اتفتح. المسموح آخر شيفت مقفول بس.';
+    }
+    return null;
+  }
+
+  static bool canReopenShift(List<Shift> all, Shift s) => reopenShiftBlockedReason(all, s) == null;
+
+  /// يعيد فتح [s]: بيشيل وقت القفل واللقطة والكاش المعدود وملاحظة القفل (القفل
+  /// الجديد بيتحسب من السجلات من الأول — مفيش عدّ مزدوج ولا ملاحظة قديمة تعدّي
+  /// فرق جديد). الحركات المسجّلة (دخل/مصروف/مبيعات كاش) بتفضل زي ما هي.
+  /// **اللقطة القديمة لازم تتحفظ في سجل التصحيحات قبل الاستدعاء** (`reopenAuditEntry`).
+  static Shift reopenShift(List<Shift> all, Shift s) {
+    final why = reopenShiftBlockedReason(all, s);
+    if (why != null) throw ClosingException(why);
+    s.closedAt = null;
+    s.countedCash = null;
+    s.snapshot = null;
+    s.note = '';
+    return s;
+  }
+
+  /// سبب منع إعادة فتح اليوم المجمّع (null = مسموح): آخر يوم بس، ومفيش شيفت مفتوح،
+  /// ومفيش شيفت في يوم بعده. إعادة فتح اليوم بتبطّل التجميع بس؛ الشيفتات تفضل مقفولة.
+  static String? reopenDayBlockedReason(List<Shift> all, DailyClosing d) {
+    if (openShiftOf(all) != null) {
+      return 'فيه شيفت مفتوح دلوقتي. اقفله الأول قبل إعادة فتح اليوم.';
+    }
+    if (all.any((s) => s.businessDate.compareTo(d.businessDate) > 0)) {
+      return 'مينفعش تعيد فتح اليوم ده: فيه شيفتات في يوم بعده. المسموح آخر يوم بس.';
+    }
+    return null;
+  }
+
+  static bool canReopenDay(List<Shift> all, DailyClosing d) => reopenDayBlockedReason(all, d) == null;
+
+  /// سجل تصحيح إعادة فتح شيفت: الأصل = الشيفت كاملًا بلقطته قبل الفتح.
+  static AuditEntry reopenShiftAudit(Shift before,
+          {required String id, required String reason, required DateTime at, required String summary}) =>
+      AuditEntry(
+        id: id,
+        at: at,
+        action: 'reopen',
+        ownerType: 'shift',
+        ownerId: before.id,
+        ownerName: '${before.name} — ${before.businessDate}',
+        recordType: 'shift_close',
+        recordId: before.id,
+        summary: summary,
+        amount: before.countedCash,
+        reason: reason,
+        original: before.toJson(),
+      );
+
+  /// سجل تصحيح إعادة فتح يوم مجمّع: الأصل = الإقفال اليومي كاملًا.
+  static AuditEntry reopenDayAudit(DailyClosing before,
+          {required String id, required String reason, required DateTime at, required String summary}) =>
+      AuditEntry(
+        id: id,
+        at: at,
+        action: 'reopen',
+        ownerType: 'day',
+        ownerId: before.id,
+        ownerName: 'يوم ${before.businessDate}',
+        recordType: 'daily_closing',
+        recordId: before.id,
+        summary: summary,
+        reason: reason,
+        original: before.toJson(),
+      );
 
   /// تجميع لقطات الشيفتات المقفولة اللي أيامها التشغيلية بين [from] و[to] (شامل)
   /// — للتقرير الأسبوعي.
