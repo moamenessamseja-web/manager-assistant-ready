@@ -1,3 +1,6 @@
+# Session 20 — 2026-12-12 (branch feature/phase7-app-icon)
+- `2da0777` Phase 7: `branding/app_icon_source.png`, `branding/generate_android_icons.py`, `branding/android-res/*` (adaptive + legacy), workflow step «Install launcher icon…» + informational `application-icon` print, `phase7_app_icon_test.dart`. Run #157 GREEN -> `build-157`; icons verified pixel-identical inside the APK. Not device-tested.
+
 # Session 19 — 2026-12-12 (branch feature/phase6-receipt-friday)
 - `e2e596e` Phase 6: `ClosingReceipt` + `ClosingReceiptScreen` (text/PNG share), `WeeklyDigest` (Friday 10:00 series) + `NotificationPrefs.weeklySummary` + settings switch + `NotificationService.cancelSeries`, `WeekInsights` + two lines in the weekly report, `phase6_receipt_friday_test.dart`. Run #154 failed (unused import).
 - `66dbba3` remove unused import. Run #155 failed (2 test-mechanics failures).

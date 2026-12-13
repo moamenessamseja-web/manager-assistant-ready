@@ -11,7 +11,9 @@ Read these files before making implementation changes:
 
 Do not create `DECISIONS.md` until the owner provides the UX observations and asks for it in the planned follow-up conversation.
 
-Newest CI-green (2026-12-12, session 19): commit `fedcb2b` = run #156 = release `build-156` on `feature/phase6-receipt-friday` (Phase 6, not device-tested). Last owner-confirmed on device: `build-153` (`1313999`).
+Newest CI-green (2026-12-12, session 20): commit `2da0777` = run #157 = release `build-157` on `feature/phase7-app-icon` (Phase 7 app icon, not device-tested). Last owner-confirmed on device: `build-156` (`fedcb2b`).
+
+Previous (session 19): commit `fedcb2b` = run #156 = release `build-156` on `feature/phase6-receipt-friday` (Phase 6, not device-tested). Last owner-confirmed on device: `build-153` (`1313999`).
 
 Previous: commit `1313999` = run #153 = release `build-153` on `feature/phase5-supplier-orders` (Phase 5, not device-tested). Last owner-confirmed on device: `build-152` (`8909872`).
 

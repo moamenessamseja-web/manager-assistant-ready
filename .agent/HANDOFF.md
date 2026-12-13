@@ -1,3 +1,8 @@
+# Handoff — SESSION 20 (2026-12-12) — read this block first
+- **Newest CI-green: `build-157` = `2da0777`** on `feature/phase7-app-icon` (run #157; SHA-256 b9c90fe9…2731; **not device-tested**; icon files verified inside the APK). Last owner-confirmed on device: `build-156` (`fedcb2b`, Phase 6, owner said great).
+- Phase 7: owner's artwork -> adaptive + legacy launcher icons in `branding/android-res`, copied by a workflow step before the build. Regenerate with `branding/generate_android_icons.py`. Signing/appId/permissions untouched.
+- Do not: edit generated `android/` by hand (it is regenerated); put the icon anywhere except `branding/android-res`; touch signing without the owner. Next: Phase 8 after the owner approves the icon. Token in `cloud` should be rotated.
+
 # Handoff — SESSION 19 (2026-12-12) — read this block first
 - **Newest CI-green: `build-156` = `fedcb2b`** on `feature/phase6-receipt-friday` (run #156; SHA-256 40063f13…451f; **not device-tested**). Last owner-confirmed on device: `build-153` (`1313999`, Phase 5, owner said good).
 - Phase 6 in code: closing receipt text+PNG (from the handover sheet), Friday 10:00 fixed-text notification (8 pre-scheduled absolute instants, switch in notification settings, default ON), weekly-report lines (best sales day + explicit absences per employee).

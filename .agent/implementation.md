@@ -181,10 +181,18 @@ The verbatim owner brief and the later shift-closing correction are preserved in
 | Direct WhatsApp-to-number send | Deferred by product decision (needs owner decision) |
 
 
+## Phase 7 — app icon (session 20, 2026-12-12)
+| Item | Status |
+|---|---|
+| Legacy launcher icons (48–192px, rounded square, transparent surround) | Implemented, CI green (build-157), verified inside the APK, not device-tested |
+| Adaptive icon (foreground inside 66dp safe zone + extended background) | Implemented, CI green, verified inside the APK, not device-tested on a real launcher |
+| Workflow step copying `branding/android-res` over the default icons | Implemented, CI green |
+| Themed (monochrome) icon / round icon / notification small icon | Not started |
+
 ## Phase 6 — receipt image + Friday summary + week insights (session 19, 2026-12-12)
 | Item | Status |
 |---|---|
-| Closing receipt as text (shared source with the image) | Implemented, CI green (build-156), not device-tested |
+| Closing receipt as text (shared source with the image) | Implemented (build-156); owner-confirmed on device (general "great") |
 | Closing receipt as PNG (RepaintBoundary -> temp file -> share) with café name/logo + «إدارة وتنظيم بواسطة مساعد الإدارة» | Implemented; PNG generation covered by test, share sheet/look not device-tested |
 | Receipt for already-closed shifts / daily closing | Not started (needs decision: numbers would be "now", not "at close") |
 | Friday 10:00 notification, fixed text, no numbers (8 pre-scheduled instants, refreshed on app start) | Implemented, CI green (fake backend), not device-tested (needs notification + exact-alarm permission) |
