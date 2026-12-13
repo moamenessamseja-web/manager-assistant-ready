@@ -181,7 +181,7 @@ The verbatim owner brief and the later shift-closing correction are preserved in
 | Direct WhatsApp-to-number send | Deferred by product decision (needs owner decision) |
 
 
-## Phase 7 — app icon (session 20, 2026-12-12)
+## Phase 7 — app icon (session 20, 2026-12-13)
 | Item | Status |
 |---|---|
 | Legacy launcher icons (48–192px, rounded square, transparent surround) | Implemented, CI green (build-157), verified inside the APK, not device-tested |
