@@ -141,7 +141,7 @@ class _RulesScreenState extends State<RulesScreen>
         leading: Icon(done ? Icons.check_circle_outline : Icons.alarm),
         title: Text(c.textOriginal),
         subtitle: Text(
-            '${arabicDateTime12(c.remindAt)}\n${_status(c.id, c.remindAt, done: done)}'),
+            '${friendlyDateTime12(c.remindAt)}\n${_status(c.id, c.remindAt, done: done)}'),
         isThreeLine: true,
         onTap: done ? null : () async => _snack(await showReminderEditor(context, oneOff: c)),
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -190,7 +190,7 @@ class _RulesScreenState extends State<RulesScreen>
             r.active ? Icons.notifications_active : Icons.notifications_off),
         title: Text(r.text),
         subtitle: Text(
-            '$freqAr — القادمة: ${arabicDateTime12(r.nextDue)}\n${r.active ? _status(r.id, r.nextDue) : 'متوقفة'}'),
+            '$freqAr — القادمة: ${friendlyDateTime12(r.nextDue)}\n${r.active ? _status(r.id, r.nextDue) : 'متوقفة'}'),
         isThreeLine: true,
         onTap: () async => _snack(await showReminderEditor(context, rule: r)),
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [

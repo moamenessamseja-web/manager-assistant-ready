@@ -279,7 +279,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
                 title: Text(
                     '${c.person}${c.amount == null ? '' : ' - ${c.amount!.toStringAsFixed(0)} ج'}'),
                 subtitle: Text(
-                    '${c.textOriginal}\n${arabicDate(c.dueDate)} — ${c.status == 'done' ? 'تم' : 'قائمة'}'),
+                    '${c.textOriginal}\n${friendlyDate(c.dueDate)} — ${c.status == 'done' ? 'تم' : 'قائمة'}'),
                 isThreeLine: true,
               )),
         ],
@@ -335,7 +335,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
           title: 'حضور ${e.name}',
           subtitle: attendanceByDay[day]?.checkIn == null
               ? day
-              : 'دخول ${arabicDateTime(attendanceByDay[day]!.checkIn!)}',
+              : 'دخول ${friendlyDateTime(attendanceByDay[day]!.checkIn!)}',
           date: attendanceByDay[day]?.checkIn ?? DateTime.tryParse(day) ?? DateTime.now(),
           badge: 'حضور',
           badgeKind: BadgeKind.success,

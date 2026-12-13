@@ -444,7 +444,7 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
                     const SizedBox(width: AppSpace.x2),
                     Expanded(
                       child: Text(
-                        'متوقع: ${arabicDateTime(expected)}',
+                        'متوقع: ${friendlyDateTime(expected)}',
                         style: AppText.body,
                       ),
                     ),
@@ -728,8 +728,8 @@ class _DeliveryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dateStr = delivery.received
-        ? 'استُلم: ${delivery.receivedDate == null ? '-' : arabicDateTime(delivery.receivedDate!)}'
-        : 'متوقع: ${arabicDateTime(delivery.expectedDate)}';
+        ? 'استُلم: ${delivery.receivedDate == null ? '-' : friendlyDateTime(delivery.receivedDate!)}'
+        : 'متوقع: ${friendlyDateTime(delivery.expectedDate)}';
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -823,7 +823,7 @@ class _PaymentRow extends StatelessWidget {
                     color: AppColors.success,
                   ),
                 ),
-                Text(arabicDateTime(payment.date), style: AppText.caption),
+                Text(friendlyDateTime(payment.date), style: AppText.caption),
               ],
             ),
           ),

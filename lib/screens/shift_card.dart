@@ -35,7 +35,7 @@ class ShiftStatusCard extends StatelessWidget {
               context,
               icon: Icons.lock_open_outlined,
               title: 'شيفت مفتوح: ${s.name}',
-              subtitle: 'بدأ ${arabicDateTime(s.openedAt)}',
+              subtitle: 'بدأ ${friendlyDateTime(s.openedAt)}',
               primaryLabel: 'اقفل الشيفت',
               primary: () => openCloseShiftForm(context),
               secondaryLabel: 'تفاصيل الشيفت',

@@ -51,7 +51,7 @@ class _ShortagesScreenState extends State<ShortagesScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Text(
-                      '${_statusLabel[e.status] ?? e.status} — ${arabicDateTime(e.at)}${e.note.isEmpty ? '' : ' — ${e.note}'}'),
+                      '${_statusLabel[e.status] ?? e.status} — ${friendlyDateTime(e.at)}${e.note.isEmpty ? '' : ' — ${e.note}'}'),
                 ),
               if (x.note.isNotEmpty) ...[const SizedBox(height: 8), Text('ملاحظة: ${x.note}')],
             ],

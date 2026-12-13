@@ -133,7 +133,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                       color: r.isSale ? AppColors.danger : AppColors.success,
                     ),
                     title: Text(r.text),
-                    subtitle: Text(arabicDate(r.date)),
+                    subtitle: Text(friendlyDate(r.date)),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

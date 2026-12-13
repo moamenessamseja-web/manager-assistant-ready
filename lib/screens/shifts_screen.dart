@@ -9,12 +9,14 @@ import '../services/app_state.dart';
 import '../services/attendance_rules.dart';
 import '../services/closing_service.dart';
 import '../services/day_start_prefs.dart';
+import '../services/shift_definitions.dart';
 import '../services/shift_handover.dart';
 import '../services/storage_service.dart';
 import '../services/cafe_profile_service.dart';
 import '../services/closing_receipt.dart';
 import 'closing_receipt_screen.dart';
 import 'form_sheet.dart';
+import 'shift_definitions_form.dart';
 import 'void_dialog.dart';
 import 'receivables_screen.dart' show parseMoney;
 
@@ -112,7 +114,7 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('${s.name} — ${s.businessDate}', style: Theme.of(context).textTheme.titleLarge),
           Text(
-              '${arabicDateTime(s.openedAt)}${s.closedAt == null ? ' (مفتوح)' : ' ← ${arabicDateTime(s.closedAt!)}'}',
+              '${friendlyDateTime(s.openedAt)}${s.closedAt == null ? ' (مفتوح)' : ' ← ${friendlyDateTime(s.closedAt!)}'}',
               style: AppText.caption),
           if (_staffLine(s) != null) Text(_staffLine(s)!, style: AppText.caption),
           const SizedBox(height: AppSpace.x3),
@@ -244,7 +246,7 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('الإقفال اليومي — ${d.businessDate}', style: Theme.of(context).textTheme.titleLarge),
           Text(
-              'اتقفل ${arabicDateTime(d.closedAt)}${d.updatedAt == null ? '' : ' · اتحدّث ${arabicDateTime(d.updatedAt!)}'}',
+              'اتقفل ${friendlyDateTime(d.closedAt)}${d.updatedAt == null ? '' : ' · اتحدّث ${friendlyDateTime(d.updatedAt!)}'}',
               style: AppText.caption),
           const SizedBox(height: AppSpace.x3),
           Text('الشيفتات (${shifts.length})', style: AppText.label),
@@ -308,6 +310,11 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
 
   Future<void> _startShift() => showFormSheet<void>(context, _StartForm(dayStart: _dayStart));
 
+  Future<void> _editDefinitions() async {
+    await showFormSheet<bool>(context, const ShiftDefinitionsForm());
+    if (mounted) setState(() {});
+  }
+
   Future<void> _closeShift(Shift s) =>
       showFormSheet<void>(context, _CloseForm(shift: s, live: _live(s)));
 
@@ -325,7 +332,7 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
       elevated: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('شيفت مفتوح: ${s.name}', style: AppText.titleMedium),
-        Text('بدأ ${arabicDateTime(s.openedAt)} · اليوم التشغيلي ${s.businessDate}', style: AppText.caption),
+        Text('بدأ ${friendlyDateTime(s.openedAt)} · اليوم التشغيلي ${s.businessDate}', style: AppText.caption),
         const SizedBox(height: AppSpace.x3),
         TotalsView(totals: t, shift: s),
         const SizedBox(height: AppSpace.x3),
@@ -455,6 +462,16 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
                   child: Text(_dayStart.label),
                 ),
               ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('تعريف الشيفتات'),
+                subtitle: const Text('عدد الشيفتات وأسماءها ومواعيدها — بتظهر كاختصارات عند «ابدأ شيفت»'),
+                trailing: OutlinedButton(
+                  key: const Key('shift-definitions-button'),
+                  onPressed: _editDefinitions,
+                  child: Text('${ShiftDefinitions.read().length} شيفت'),
+                ),
+              ),
             ],
           ),
         );
@@ -522,20 +539,22 @@ class _StartForm extends StatefulWidget {
 }
 
 class _StartFormState extends State<_StartForm> {
-  final _name = TextEditingController(text: 'صباحي');
+  late final List<ShiftDefinition> _defs = ShiftDefinitions.read();
+  late final TextEditingController _name;
   late final TextEditingController _cash;
   final String _id = const Uuid().v4();
   late final _people = StorageService.employees().where((e) => !e.archived).toList();
   final Set<String> _staff = {};
   String? _custodian;
-  int? _plannedStart;
-  int? _plannedEnd;
+  late int? _plannedStart = _defs.first.startMinute;
+  late int? _plannedEnd = _defs.first.endMinute;
   String? _error;
   bool _saving = false;
 
   @override
   void initState() {
     super.initState();
+    _name = TextEditingController(text: _defs.first.name);
     final s = ClosingService.suggestedOpeningCash(StorageService.shifts());
     _cash = TextEditingController(text: s == 0 ? '' : s.toStringAsFixed(s == s.roundToDouble() ? 0 : 2));
   }
@@ -618,8 +637,16 @@ class _StartFormState extends State<_StartForm> {
         saveLabel: 'ابدأ',
         children: [
           Wrap(spacing: AppSpace.x2, children: [
-            for (final n in ['صباحي', 'مسائي', 'ليلي'])
-              ActionChip(label: Text(n), onPressed: () => setState(() => _name.text = n)),
+            for (final d in _defs)
+              ActionChip(
+                label: Text(d.name),
+                // الاختصار بيحط الاسم ومواعيد التعريف (ولو التعريف من غير مواعيد بيفضّيها).
+                onPressed: () => setState(() {
+                  _name.text = d.name;
+                  _plannedStart = d.startMinute;
+                  _plannedEnd = d.endMinute;
+                }),
+              ),
           ]),
           TextField(controller: _name, decoration: const InputDecoration(labelText: 'اسم الشيفت')),
           TextField(
@@ -854,7 +881,7 @@ class _HandoverSheet extends StatelessWidget {
         constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('ورقة التسليم — ${shift.name}', style: Theme.of(context).textTheme.titleLarge),
-          Text('اتقفل ${arabicDateTime(shift.closedAt ?? DateTime.now())}', style: AppText.caption),
+          Text('اتقفل ${friendlyDateTime(shift.closedAt ?? DateTime.now())}', style: AppText.caption),
           const SizedBox(height: AppSpace.x3),
           Flexible(
             child: SingleChildScrollView(

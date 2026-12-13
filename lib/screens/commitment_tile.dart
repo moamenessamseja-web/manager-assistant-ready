@@ -38,7 +38,7 @@ class CommitmentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateStr = arabicDate(commitment.dueDate);
+    final dateStr = friendlyDate(commitment.dueDate);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.x2),

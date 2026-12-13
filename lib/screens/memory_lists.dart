@@ -41,7 +41,7 @@ class RemindersListScreen extends StatelessWidget {
                       ),
                       title: Text(r.title),
                       subtitle: Text(
-                          '${r.body}\n${arabicDateTime(r.dueAt)} — ${reminderStatusAr(r.status, r.enabled)}'),
+                          '${r.body}\n${friendlyDateTime(r.dueAt)} — ${reminderStatusAr(r.status, r.enabled)}'),
                       isThreeLine: true,
                     ),
                   ),
@@ -152,7 +152,7 @@ class _CommitmentsListScreenState extends State<CommitmentsListScreen> {
               leading: const Icon(Icons.check_circle_outline),
               title: Text(c.person == 'عام' ? c.textOriginal : c.person),
               subtitle: Text(
-                  '${c.person == 'عام' ? '' : '${c.textOriginal}\n'}${arabicDateTime(c.dueDate)}${c.amount == null ? '' : ' — ${c.amount!.toStringAsFixed(0)} ج'}'),
+                  '${c.person == 'عام' ? '' : '${c.textOriginal}\n'}${friendlyDateTime(c.dueDate)}${c.amount == null ? '' : ' — ${c.amount!.toStringAsFixed(0)} ج'}'),
               isThreeLine: c.person != 'عام',
               trailing: Text(commitmentStatusAr(c.status)),
             ),

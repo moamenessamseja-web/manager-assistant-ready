@@ -222,7 +222,7 @@ class _CustomerTile extends StatelessWidget {
           subtitle: Text(
             [
               if (customer.archived) 'مؤرشف',
-              if (last != null) 'آخر حركة ${arabicDate(last)}',
+              if (last != null) 'آخر حركة ${friendlyDate(last)}',
             ].join(' • '),
             style: AppText.caption,
           ),

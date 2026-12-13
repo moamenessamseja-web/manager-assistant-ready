@@ -62,14 +62,38 @@ String arabicDateTime(DateTime d) => '${arabicDate(d)} · ${clockTime(d)}';
 /// تاريخ مختصر: "8 أكتوبر 2026"
 String shortDate(DateTime d) => '${d.day} ${_arMonths[d.month - 1]} ${d.year}';
 
-/// "اليوم" / "أمس" / "غدًا" / تاريخ كامل — للـTimelines
-String relativeDay(DateTime d) {
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final that = DateTime(d.year, d.month, d.day);
-  final diff = today.difference(that).inDays;
-  if (diff == 0) return 'اليوم';
-  if (diff == 1) return 'أمس';
-  if (diff == -1) return 'غدًا';
-  return arabicDate(d);
+/// فرق أيام **التقويم** بين [d] و[now] (موجب = [d] في المستقبل).
+/// بيتحسب على تواريخ UTC عشان التوقيت الصيفي (يوم 23 أو 25 ساعة) ما يبوّظش العدّ.
+int calendarDayDiff(DateTime d, {DateTime? now}) {
+  final n = now ?? DateTime.now();
+  final a = DateTime.utc(d.year, d.month, d.day);
+  final b = DateTime.utc(n.year, n.month, n.day);
+  return a.difference(b).inDays;
 }
+
+/// «النهارده» / «امبارح» / «بكرة» / تاريخ كامل — للقوائم **على الشاشة بس**.
+/// ممنوع في أي نص بيتحفظ أو بيتشارك (إيصال، كشف حساب، رسالة واتساب، نسخة احتياطية،
+/// سجل التصحيحات): «النهارده» هناك هتبقى غلط بكرة.
+String friendlyDate(DateTime d, {DateTime? now}) {
+  switch (calendarDayDiff(d, now: now)) {
+    case 0:
+      return 'النهارده';
+    case -1:
+      return 'امبارح';
+    case 1:
+      return 'بكرة';
+    default:
+      return arabicDate(d);
+  }
+}
+
+/// نفس [friendlyDate] + الوقت 24 ساعة: «النهارده · 09:05».
+String friendlyDateTime(DateTime d, {DateTime? now}) =>
+    '${friendlyDate(d, now: now)} · ${clockTime(d)}';
+
+/// نفس [friendlyDate] + الوقت 12 ساعة: «بكرة · 09:05 ص».
+String friendlyDateTime12(DateTime d, {DateTime? now}) =>
+    '${friendlyDate(d, now: now)} · ${clockTime12(d)}';
+
+/// اسم قديم (مستخدم في قاعدة الموظف): بقى بنفس كلمات [friendlyDate].
+String relativeDay(DateTime d) => friendlyDate(d);

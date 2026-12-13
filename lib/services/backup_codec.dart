@@ -49,6 +49,7 @@ class BackupKeys {
     'cafe_logo_path': 's',
     'business_day_start_hour': 'i',
     'business_day_start_minute': 'i',
+    'shift_definitions': 's',
   };
 
   static const photoPrefix = 'backup-file:';

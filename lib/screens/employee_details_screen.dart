@@ -206,7 +206,7 @@ class _S extends State<EmployeeDetailsScreen> {
         title: 'سلفة لـ ${e.name}',
         label: 'المبلغ (ج)',
         historyLabel: 'سجل السلف',
-        entries: e.advances.map((a) => '${money(a.amount)} — ${arabicDateTime(a.date)}').toList(),
+        entries: e.advances.map((a) => '${money(a.amount)} — ${friendlyDateTime(a.date)}').toList(),
         onAdd: (v, note) => e.advances
             .add(Advance(id: const Uuid().v4(), amount: v, date: DateTime.now(), note: note)),
       );
@@ -215,7 +215,7 @@ class _S extends State<EmployeeDetailsScreen> {
         title: 'دفعة راتب لـ ${e.name}',
         label: 'المبلغ المدفوع (ج)',
         historyLabel: 'سجل الدفعات',
-        entries: e.payments.map((p) => '${money(p.amount)} — ${arabicDateTime(p.date)}').toList(),
+        entries: e.payments.map((p) => '${money(p.amount)} — ${friendlyDateTime(p.date)}').toList(),
         onAdd: (v, note) => e.payments
             .add(EmployeePayment(id: const Uuid().v4(), amount: v, date: DateTime.now(), note: note)),
       );
@@ -225,7 +225,7 @@ class _S extends State<EmployeeDetailsScreen> {
         label: 'قيمة الخصم (ج)',
         historyLabel: 'سجل الخصومات',
         entries: e.deductions
-            .map((d) => '${money(d.amount)} — ${d.reason} (${arabicDateTime(d.date)})')
+            .map((d) => '${money(d.amount)} — ${d.reason} (${friendlyDateTime(d.date)})')
             .toList(),
         onAdd: (v, reason) => e.deductions.add(EmployeeDeduction(
             id: const Uuid().v4(), amount: v, reason: reason, date: DateTime.now())),
@@ -236,7 +236,7 @@ class _S extends State<EmployeeDetailsScreen> {
         label: 'قيمة المكافأة (ج)',
         historyLabel: 'سجل المكافآت',
         entries: e.bonuses
-            .map((b) => '${money(b.amount)} — ${b.reason} (${arabicDateTime(b.date)})')
+            .map((b) => '${money(b.amount)} — ${b.reason} (${friendlyDateTime(b.date)})')
             .toList(),
         onAdd: (v, reason) => e.bonuses.add(EmployeeBonus(
             id: const Uuid().v4(), amount: v, reason: reason, date: DateTime.now())),
@@ -247,7 +247,7 @@ class _S extends State<EmployeeDetailsScreen> {
         label: 'قيمة الإكرامية (ج)',
         historyLabel: 'سجل الإكراميات (منفصلة عن الأجر)',
         entries: e.tips
-            .map((t) => '${money(t.amount)} — ${arabicDateTime(t.date)}')
+            .map((t) => '${money(t.amount)} — ${friendlyDateTime(t.date)}')
             .toList(),
         onAdd: (v, note) => e.tips
             .add(EmployeeTip(id: const Uuid().v4(), amount: v, date: DateTime.now(), note: note)),
@@ -858,7 +858,7 @@ class _S extends State<EmployeeDetailsScreen> {
                   style: AppText.body.copyWith(fontSize: 14),
                 ),
               ),
-              Text(arabicDateTime(ev.date), style: AppText.caption),
+              Text(friendlyDateTime(ev.date), style: AppText.caption),
             ]),
             if (detail.isNotEmpty && detail != 'false')
               Text(detail, style: AppText.caption),
@@ -1000,7 +1000,7 @@ class _S extends State<EmployeeDetailsScreen> {
           for (var i = 0; i < e.advances.length; i++)
             (
               label: 'سلفة',
-              sub: '${arabicDateTime(e.advances[i].date)}${e.advances[i].note.isEmpty ? '' : ' · ${e.advances[i].note}'}',
+              sub: '${friendlyDateTime(e.advances[i].date)}${e.advances[i].note.isEmpty ? '' : ' · ${e.advances[i].note}'}',
               amount: e.advances[i].amount,
               color: AppColors.warning,
               onDelete: () => _voidRecord('advance', 'سلفة', e.advances[i].amount, e.advances[i].id,
@@ -1014,7 +1014,7 @@ class _S extends State<EmployeeDetailsScreen> {
           for (var i = 0; i < e.payments.length; i++)
             (
               label: 'دفعة راتب',
-              sub: '${arabicDateTime(e.payments[i].date)}${e.payments[i].note.isEmpty ? '' : ' · ${e.payments[i].note}'}',
+              sub: '${friendlyDateTime(e.payments[i].date)}${e.payments[i].note.isEmpty ? '' : ' · ${e.payments[i].note}'}',
               amount: e.payments[i].amount,
               color: AppColors.success,
               onDelete: () => _voidRecord('payment', 'دفعة راتب', e.payments[i].amount, e.payments[i].id,
@@ -1028,7 +1028,7 @@ class _S extends State<EmployeeDetailsScreen> {
           for (var i = 0; i < e.deductions.length; i++)
             (
               label: e.deductions[i].reason.isEmpty ? 'خصم' : e.deductions[i].reason,
-              sub: arabicDateTime(e.deductions[i].date),
+              sub: friendlyDateTime(e.deductions[i].date),
               amount: e.deductions[i].amount,
               color: AppColors.danger,
               onDelete: () => _voidRecord('deduction', 'خصم', e.deductions[i].amount, e.deductions[i].id,
@@ -1042,7 +1042,7 @@ class _S extends State<EmployeeDetailsScreen> {
           for (var i = 0; i < e.bonuses.length; i++)
             (
               label: e.bonuses[i].reason.isEmpty ? 'مكافأة' : e.bonuses[i].reason,
-              sub: arabicDateTime(e.bonuses[i].date),
+              sub: friendlyDateTime(e.bonuses[i].date),
               amount: e.bonuses[i].amount,
               color: AppColors.accentStrong,
               onDelete: () => _voidRecord('bonus', 'مكافأة', e.bonuses[i].amount, e.bonuses[i].id,
@@ -1056,7 +1056,7 @@ class _S extends State<EmployeeDetailsScreen> {
           for (var i = 0; i < e.notes.length; i++)
             (
               label: e.notes[i].text,
-              sub: arabicDateTime(e.notes[i].date),
+              sub: friendlyDateTime(e.notes[i].date),
               amount: 0.0,
               color: AppColors.info,
               onDelete: () async {

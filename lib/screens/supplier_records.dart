@@ -520,7 +520,7 @@ class _SupplierReportScreenState extends State<SupplierReportScreen> {
                   Wrap(spacing: AppSpace.x3, runSpacing: 2, children: [
                     if (p.quantityLabel.isNotEmpty) _meta(Icons.scale_outlined, p.quantityLabel),
                     if (p.unitPriceLabel.isNotEmpty) _meta(Icons.sell_outlined, p.unitPriceLabel),
-                    _meta(Icons.schedule, arabicDateTime(p.date)),
+                    _meta(Icons.schedule, friendlyDateTime(p.date)),
                   ]),
                   if (p.note.isNotEmpty)
                     Padding(
@@ -563,7 +563,7 @@ class _SupplierReportScreenState extends State<SupplierReportScreen> {
                         style: AppText.label.copyWith(
                             fontWeight: FontWeight.w700, color: AppColors.success)),
                     Text(
-                      '${arabicDateTime(p.date)}${p.method.isEmpty ? '' : ' · ${p.method}'}',
+                      '${friendlyDateTime(p.date)}${p.method.isEmpty ? '' : ' · ${p.method}'}',
                       style: AppText.caption,
                     ),
                     if (p.note.isNotEmpty) Text(p.note, style: AppText.caption),
@@ -629,7 +629,7 @@ class _SupplierReportScreenState extends State<SupplierReportScreen> {
                 const SizedBox(height: 4),
                 Text(
                   'القيمة ${money(r.total)} · مدفوع ${money(r.paid)} · '
-                  '${r.isLegacy ? 'تاريخ غير متوفر' : arabicDateTime(r.date)}',
+                  '${r.isLegacy ? 'تاريخ غير متوفر' : friendlyDateTime(r.date)}',
                   style: AppText.caption,
                 ),
                 if (r.purchase != null && r.purchase!.quantityLabel.isNotEmpty)
