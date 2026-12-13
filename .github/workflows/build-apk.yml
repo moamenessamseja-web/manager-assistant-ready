@@ -52,6 +52,25 @@ jobs:
           # remove the generated placeholder so it can't fail analysis or tests.
           rm -f test/widget_test.dart
 
+      - name: Install launcher icon (adaptive + legacy) from branding/android-res
+        run: |
+          set -euo pipefail
+          # android/ is regenerated on every run, so the icon lives in the repo (branding/android-res,
+          # produced by branding/generate_android_icons.py) and is copied over Flutter's default
+          # launcher icons here. The manifest already points at @mipmap/ic_launcher.
+          SRC="branding/android-res"
+          RES="android/app/src/main/res"
+          [ -d "$SRC" ] || { echo "::error title=Icon resources missing::$SRC not found"; exit 1; }
+          [ -d "$RES" ] || { echo "::error title=No Android res dir::$RES not found"; exit 1; }
+          # Remove the template's default launcher icons (any format) so ours can't clash as duplicate resources.
+          find "$RES" -type f -path "$RES/mipmap-*" \( -name 'ic_launcher.*' -o -name 'ic_launcher_round.*' -o -name 'ic_launcher_foreground.*' -o -name 'ic_launcher_background.*' \) -delete
+          cp -r "$SRC"/. "$RES"/
+          grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml \
+            || { echo "::error title=Manifest icon::android:icon=@mipmap/ic_launcher not found"; exit 1; }
+          python3 -c "import xml.dom.minidom as m; m.parse('$RES/mipmap-anydpi-v26/ic_launcher.xml')"
+          echo "---- launcher icon resources ----"
+          find "$RES" -name 'ic_launcher*' | sort
+
       - name: Inject required Android permissions (mic + notifications)
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
@@ -211,6 +230,7 @@ jobs:
           bt=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/* | sort -V | tail -n 1)
           "$bt/aapt2" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
           badging=$(sed -n 1p "$RUNNER_TEMP/badging.txt")
+          grep -E "^application-icon|^application: label" "$RUNNER_TEMP/badging.txt" || true
           pkg=$(echo "$badging" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
           vcode=$(echo "$badging" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
           vname=$(echo "$badging" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
