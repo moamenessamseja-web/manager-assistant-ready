@@ -40,15 +40,29 @@ Future<void> settleStorage(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// القائمة كسولة: العنصر البعيد مش بيتبني لحد ما نسحب ناحيته. بنجرّب الاتجاهين
+/// (run #159: بعد السحب لتحت، زرار «ابدأ شيفت» اللي فوق ما اتلقاش).
+Future<void> bringIntoView(WidgetTester t, Finder f) async {
+  if (f.evaluate().isEmpty) {
+    for (final dy in [300.0, -300.0]) {
+      try {
+        await t.scrollUntilVisible(f, dy,
+            scrollable: find.byType(Scrollable).first, maxScrolls: 30);
+        break;
+      } on StateError {
+        continue;
+      }
+    }
+  }
+  await t.ensureVisible(f);
+  await t.pump(const Duration(milliseconds: 100));
+}
+
 /// يوصّل للعنصر (يسحب لو لسه ما اتبناش) ويضغط عليه.
 Future<void> tapIt(WidgetTester t, Finder f) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await t.pump();
-  if (f.evaluate().isEmpty) {
-    await t.scrollUntilVisible(f, 300, scrollable: find.byType(Scrollable).first);
-  }
-  await t.ensureVisible(f);
-  await t.pump(const Duration(milliseconds: 100));
+  await bringIntoView(t, f);
   await t.tap(f);
   await t.pump();
   await pumpTransitions(t);
@@ -57,12 +71,7 @@ Future<void> tapIt(WidgetTester t, Finder f) async {
 /// عنصر «تعريف الشيفتات» في آخر القائمة (ListView كسول): لازم نوصله الأول
 /// وإلا النص مش هيكون اتبنى لسه (run #158: الاختبارين الأولانيين فشلوا كده).
 Future<void> revealDefs(WidgetTester t) async {
-  final f = find.byKey(const Key('shift-definitions-button'));
-  if (f.evaluate().isEmpty) {
-    await t.scrollUntilVisible(f, 300, scrollable: find.byType(Scrollable).first);
-  }
-  await t.ensureVisible(f);
-  await t.pump(const Duration(milliseconds: 100));
+  await bringIntoView(t, find.byKey(const Key('shift-definitions-button')));
 }
 
 String _src(String path) => File(path).readAsStringSync();
