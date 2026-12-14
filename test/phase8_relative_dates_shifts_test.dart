@@ -40,18 +40,16 @@ Future<void> settleStorage(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// القائمة كسولة: العنصر البعيد مش بيتبني لحد ما نسحب ناحيته. بنجرّب الاتجاهين
-/// (run #159: بعد السحب لتحت، زرار «ابدأ شيفت» اللي فوق ما اتلقاش).
+/// القائمة كسولة، والعنصر ممكن يكون متبني بس نصه برا الشاشة (run #160: «ابدأ شيفت»
+/// كان فوق الحافة بـ15 بكسل). فالشرط «ظاهر وقابل للضغط» مش «موجود». بنجرّب الاتجاهين.
 Future<void> bringIntoView(WidgetTester t, Finder f) async {
-  if (f.evaluate().isEmpty) {
-    for (final dy in [300.0, -300.0]) {
-      try {
-        await t.scrollUntilVisible(f, dy,
-            scrollable: find.byType(Scrollable).first, maxScrolls: 30);
-        break;
-      } on StateError {
-        continue;
-      }
+  for (final dy in [300.0, -300.0]) {
+    if (f.hitTestable().evaluate().isNotEmpty) break;
+    try {
+      await t.scrollUntilVisible(f, dy,
+          scrollable: find.byType(Scrollable).first, maxScrolls: 30);
+    } on StateError {
+      // مش متبني في الاتجاه ده — نجرّب التاني.
     }
   }
   await t.ensureVisible(f);
