@@ -1,3 +1,8 @@
+# Session 21 — 2026-12-13/14 (branches feature/phase8-relative-dates-shifts, feature/phase9-split-big-files)
+- Phase 8 `18d224b`..`ff651e0`: `friendlyDate*`/`calendarDayDiff` in `lib/design/format.dart` + 35 display call-site swaps in 12 screens; `ShiftDefinitions` service, `ShiftDefinitionsForm`, settings row + start-shift chips; backup scalar `shift_definitions`; `test/phase8_relative_dates_shifts_test.dart`. Runs #158-#161 red (new-test mechanics only), #163 GREEN -> `build-163`. Not device-tested.
+- Phase 9 `4ef9bbb`..`f935bae`: verbatim split of `local_command_parser.dart` (-> `services/command_parser/*`) and `assistant_controller.dart` (-> `services/assistant/*`) into same-library `part` files; one line edited (`AssistantController.resolvePurchaseTotal` qualified); `test/phase9_split_guard_test.dart`. Run #162 = only the old phase-8 test failing, #164 GREEN -> `build-164`. Not device-tested.
+- Tag `baseline-build-157-user-confirmed` on `2da0777`.
+
 # Session 20 — 2026-12-13 (branch feature/phase7-app-icon)
 - `2da0777` Phase 7: `branding/app_icon_source.png`, `branding/generate_android_icons.py`, `branding/android-res/*` (adaptive + legacy), workflow step «Install launcher icon…» + informational `application-icon` print, `phase7_app_icon_test.dart`. Run #157 GREEN -> `build-157`; icons verified pixel-identical inside the APK. Not device-tested.
 
