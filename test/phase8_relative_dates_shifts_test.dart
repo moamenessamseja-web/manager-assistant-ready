@@ -289,6 +289,8 @@ void main() {
       await revealDefs(tester);
       expect(find.text('4 شيفت'), findsOneWidget);
 
+      // شاشة جديدة (التمرير يرجع لفوق) — مطاردة السحب فشلت في run #159-#161.
+      await pumpRtl(tester, ShiftsScreen(key: UniqueKey()));
       await tapIt(tester, find.text('ابدأ شيفت'));
       expect(find.widgetWithText(ActionChip, 'الظهر'), findsOneWidget);
       expect(find.widgetWithText(ActionChip, 'صباحي'), findsOneWidget);
