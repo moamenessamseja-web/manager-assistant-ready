@@ -5,6 +5,11 @@ part 'command_parser/date_time.dart';
 part 'command_parser/intent_detection.dart';
 part 'command_parser/lexicon.dart';
 
+// المرحلة 9: الجزء الأكبر من الكود اتنقل حرفيًا لملفات `part` في command_parser/
+// (نفس المكتبة، فالأسماء الخاصة والاستخدام زي ما هو): lexicon (القواميس) ·
+// numbers (أرقام/كميات) · names (أسماء/أدوار) · date_time (تاريخ/ساعة) ·
+// intent_detection (اكتشاف النية). هنا: normalize / parse / extractSlots / الثقة والتوضيح.
+
 /// محلل أوامر محلي — يفهم العامي المصري **بدون إنترنت وبدون أي مفتاح API**.
 ///
 /// المسؤوليات:
