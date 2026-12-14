@@ -54,6 +54,17 @@ Future<void> tapIt(WidgetTester t, Finder f) async {
   await pumpTransitions(t);
 }
 
+/// عنصر «تعريف الشيفتات» في آخر القائمة (ListView كسول): لازم نوصله الأول
+/// وإلا النص مش هيكون اتبنى لسه (run #158: الاختبارين الأولانيين فشلوا كده).
+Future<void> revealDefs(WidgetTester t) async {
+  final f = find.byKey(const Key('shift-definitions-button'));
+  if (f.evaluate().isEmpty) {
+    await t.scrollUntilVisible(f, 300, scrollable: find.byType(Scrollable).first);
+  }
+  await t.ensureVisible(f);
+  await t.pump(const Duration(milliseconds: 100));
+}
+
 String _src(String path) => File(path).readAsStringSync();
 
 void main() {
@@ -256,6 +267,7 @@ void main() {
   group('تعريف الشيفتات — واجهة', () {
     testWidgets('الافتراضي: «3 شيفت»، وإضافة شيفت وحفظ بيظهر اختصار في «ابدأ شيفت»', (tester) async {
       await pumpRtl(tester, const ShiftsScreen());
+      await revealDefs(tester);
       expect(find.text('3 شيفت'), findsOneWidget);
 
       await tapIt(tester, find.byKey(const Key('shift-definitions-button')));
@@ -267,6 +279,7 @@ void main() {
       await settleStorage(tester);
 
       expect(ShiftDefinitions.read().map((e) => e.name), ['صباحي', 'مسائي', 'ليلي', 'الظهر']);
+      await revealDefs(tester);
       expect(find.text('4 شيفت'), findsOneWidget);
 
       await tapIt(tester, find.text('ابدأ شيفت'));
@@ -285,6 +298,7 @@ void main() {
       await tapIt(tester, find.widgetWithText(FilledButton, 'حفظ'));
       await settleStorage(tester);
       expect(ShiftDefinitions.read().map((e) => e.name), ['صباحي']);
+      await revealDefs(tester);
       expect(find.text('1 شيفت'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -310,12 +324,14 @@ void main() {
     testWidgets('«رجّع الافتراضي» + حفظ = مسح المفتاح', (tester) async {
       await tester.runAsync(() => ShiftDefinitions.write(const [ShiftDefinition('مخصص')]));
       await pumpRtl(tester, const ShiftsScreen());
+      await revealDefs(tester);
       expect(find.text('1 شيفت'), findsOneWidget);
       await tapIt(tester, find.byKey(const Key('shift-definitions-button')));
       await tapIt(tester, find.byKey(const Key('shiftdef-reset')));
       await tapIt(tester, find.widgetWithText(FilledButton, 'حفظ'));
       await settleStorage(tester);
       expect(StorageService.prefs.containsKey(ShiftDefinitions.key), isFalse);
+      await revealDefs(tester);
       expect(find.text('3 شيفت'), findsOneWidget);
     });
 
