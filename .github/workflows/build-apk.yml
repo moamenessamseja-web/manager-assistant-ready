@@ -214,16 +214,17 @@ jobs:
           if [ -f "android/app/build.gradle.kts" ]; then
             cat >> android/app/build.gradle.kts << 'GRADLE_EOF'
 
-          val kaKeyProps = java.util.Properties().apply {
-              java.io.FileInputStream(rootProject.file("key.properties")).use { load(it) }
-          }
+          // Kotlin stdlib only: inside Gradle's Kotlin DSL `java` is the Java-plugin extension, so `java.util.Properties` does not resolve (run #166).
+          val kaKeyProps: Map<String, String> = rootProject.file("key.properties").readLines()
+              .filter { it.contains("=") }
+              .associate { it.substringBefore("=") to it.substringAfter("=") }
           android {
               signingConfigs {
                   create("release") {
-                      keyAlias = kaKeyProps.getProperty("keyAlias")
-                      keyPassword = kaKeyProps.getProperty("keyPassword")
-                      storeFile = file(kaKeyProps.getProperty("storeFile"))
-                      storePassword = kaKeyProps.getProperty("storePassword")
+                      keyAlias = kaKeyProps.getValue("keyAlias")
+                      keyPassword = kaKeyProps.getValue("keyPassword")
+                      storeFile = file(kaKeyProps.getValue("storeFile"))
+                      storePassword = kaKeyProps.getValue("storePassword")
                   }
               }
               buildTypes {
