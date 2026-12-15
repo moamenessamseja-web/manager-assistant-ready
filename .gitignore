@@ -7,3 +7,9 @@ build/
 android/.gradle/
 android/local.properties
 *.iml
+
+# Phase 0: signing material must never be committed
+*.jks
+*.p12
+*.keystore
+key.properties
