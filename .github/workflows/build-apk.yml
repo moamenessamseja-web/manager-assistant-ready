@@ -330,12 +330,16 @@ jobs:
           bt=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/* | sort -V | tail -n 1)
           "$bt/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/sig.txt" 2>&1 || { cat "$RUNNER_TEMP/sig.txt"; fail "APK signature invalid" "apksigner verify failed"; }
           grep -E "^Verified using|^Number of signers|certificate (DN|SHA-256)" "$RUNNER_TEMP/sig.txt" | head -12
-          cert=$(sed -n 's/^Signer #1 certificate SHA-256 digest: *//p' "$RUNNER_TEMP/sig.txt" | head -n 1 | tr -d ': ' | tr 'A-F' 'a-f')
+          # Every "Signer ... certificate SHA-256 digest" line (format differs between apksigner versions: "Signer #1 ..." or "Signer (minSdkVersion=..) ...").
+          cert=$(sed -n 's/^Signer.*certificate SHA-256 digest: *//p' "$RUNNER_TEMP/sig.txt" | tr -d ': \r' | tr 'A-F' 'a-f' | sort -u)
           want=$(tr -d ' \r\n' < signing/EXPECTED_CERT_SHA256.txt | tr 'A-F' 'a-f')
           [ "$(sed -n 's/^Number of signers: *//p' "$RUNNER_TEMP/sig.txt" | head -n 1)" = "1" ] || fail "Unexpected signer count" "expected exactly 1 signer"
           if grep -qi "Android Debug" "$RUNNER_TEMP/sig.txt"; then fail "Debug key" "the APK is signed with the Android debug key"; fi
           grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" "$RUNNER_TEMP/sig.txt" || fail "No v2 signature" "APK Signature Scheme v2 not verified"
-          [ "$cert" = "$want" ] || fail "Wrong signing key" "APK certificate $cert is not the expected $want"
+          if [ "$cert" != "$want" ]; then
+            grep -E "Signer|Number of signers|Verified" "$RUNNER_TEMP/sig.txt" | head -20 >> build_log.txt
+            fail "Wrong signing key" "APK certificate(s) [$cert] are not exactly the expected $want"
+          fi
           echo "OK: APK signed by the stable key, certificate SHA-256 = $cert"
           echo "cert=$cert" >> "$GITHUB_OUTPUT"
 
