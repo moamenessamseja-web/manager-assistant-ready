@@ -51,19 +51,14 @@ void main() {
   });
 
   test('مفيش ملف مفاتيح (jks/p12/keystore/key.properties) متحط في الريبو، والـ.gitignore بيمنعها', () {
-    const skip = {'.git', 'build', '.dart_tool', 'node_modules', '.idea'};
-    final bad = <String>[];
-    void walk(Directory d) {
-      for (final e in d.listSync(followLinks: false)) {
-        final name = e.uri.pathSegments.where((s) => s.isNotEmpty).last;
-        if (e is Directory) {
-          if (!skip.contains(name)) walk(e);
-        } else if (RegExp(r'\.(jks|p12|keystore)$').hasMatch(name) || name == 'key.properties') {
-          bad.add(e.path);
-        }
-      }
-    }
-    walk(Directory('.'));
+    // الفحص على الملفات المتتبَّعة في git بس: android/key.properties بيتكتب مؤقتًا
+    // على جهاز الـCI بخطوة التوقيع (android/ بيتولّد هناك) وعمره ما بيتحط في الكوميت.
+    final r = Process.runSync('git', ['ls-files']);
+    expect(r.exitCode, 0, reason: 'git ls-files فشل: ${r.stderr}');
+    final tracked = (r.stdout as String).split('\n').where((l) => l.trim().isNotEmpty);
+    final bad = tracked
+        .where((p) => RegExp(r'\.(jks|p12|keystore)$').hasMatch(p) || p.split('/').last == 'key.properties')
+        .toList();
     expect(bad, isEmpty, reason: 'ممنوع مفتاح التوقيع في المستودع: $bad');
     final ig = File('.gitignore').readAsStringSync();
     for (final p in ['*.jks', '*.p12', '*.keystore', 'key.properties']) {
