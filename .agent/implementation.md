@@ -2,7 +2,7 @@
 
 > Living document. **Statuses** (never promote without evidence): Verified complete · Implemented, not yet verified ·
 > Partially implemented · Not started · Blocked · Deferred by product decision.
-> Last updated: 2026-10-17 (Session 4, branch `phase-b/from-32df13f`). Start point: `32df13f` = Build 75.
+> Last updated: 2026-12-16 (Session 22: only the "Install-over-update failure" row was refreshed; other rows are as of Session 4 and are NOT re-verified here — see IMPLEMENTATION_STATE.md for later phases).
 > Evidence levels: *CI* = analyze + `flutter test` + APK build on GitHub Actions; *Device* = owner ran the APK.
 > No Dart/Flutter SDK is available to the engineering sessions, so nothing is "run locally".
 
@@ -20,7 +20,7 @@ Last updated: 2026-12-05 (Session 11). CI = green for d1d0517 (run #144, build-1
 | Contrast fixes (accentStrong, textHint, nav label 12pt) | Implemented, CI green; not individually confirmed | |
 | Label renames (UI only) | Implemented, CI green; not individually confirmed | parser keywords untouched |
 | Widget tests for StatementScreen and the amount-edit dialog | Implemented, CI green (build-144) | void (reason) dialog and edit via real detail screens: not tested |
-| Install-over-update failure | Root cause found (signing cert differs per CI build, verified on builds 142 vs 144); **fix not implemented** | Phase 0 of `.agent/NEXT_PROMPT.md`; on-device error text still not seen |
+| Install-over-update failure | Root cause: signing cert differed per CI build (builds 142 vs 144). **Fix implemented (Phase 0): every build is signed with one permanent key from GitHub Secrets; CI fails without it and verifies the APK certificate (`810e1576…81b5`) — CI-verified (build-170, run #170) and installed on the owner's device; in-place update over build-170 awaiting owner confirmation** | `signing/EXPECTED_CERT_SHA256.txt`; Session 22 in `.agent/IMPLEMENTATION_STATE.md` |
 
 ## 0b. Phase 1 (2026-12-08, code `f013195`, build-145)
 | Item | Status | Notes |

@@ -1,3 +1,8 @@
+# Session 22 — 2026-12-16 (branch feature/phase0-stable-signing, fast-forwarded into main)
+- `32ba047`..`5587106` Phase 0: workflow steps «Configure stable release signing» + «Verify the APK is signed with the stable key» (no fallback key; fingerprint check against `signing/EXPECTED_CERT_SHA256.txt`; fingerprint in release notes), `.gitignore` for key files, `test/phase0_signing_guard_test.dart`, `signing/CUSTOMER_REINSTALL_AR.md`. Runs #165-#170 (#170 green -> `build-170`).
+- README.md / README_AR.md: describe backup/restore (manual JSON export, checksum, full-replace restore with automatic safety backup), sharing (statements, closing receipt text/PNG, supplier orders), stable signing; removed the outdated "no backup" / "debug key" statements.
+- `.agent/*` handoff files updated; `main` fast-forwarded (owner-approved).
+
 # Session 21 — 2026-12-13/14 (branches feature/phase8-relative-dates-shifts, feature/phase9-split-big-files)
 - Phase 8 `18d224b`..`ff651e0`: `friendlyDate*`/`calendarDayDiff` in `lib/design/format.dart` + 35 display call-site swaps in 12 screens; `ShiftDefinitions` service, `ShiftDefinitionsForm`, settings row + start-shift chips; backup scalar `shift_definitions`; `test/phase8_relative_dates_shifts_test.dart`. Runs #158-#161 red (new-test mechanics only), #163 GREEN -> `build-163`. Not device-tested.
 - Phase 9 `4ef9bbb`..`f935bae`: verbatim split of `local_command_parser.dart` (-> `services/command_parser/*`) and `assistant_controller.dart` (-> `services/assistant/*`) into same-library `part` files; one line edited (`AssistantController.resolvePurchaseTotal` qualified); `test/phase9_split_guard_test.dart`. Run #162 = only the old phase-8 test failing, #164 GREEN -> `build-164`. Not device-tested.
