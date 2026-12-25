@@ -1,6 +1,13 @@
 /// تنسيق عربي موحّد للأرقام والتواريخ — بلا أي اعتماد خارجي (لا intl).
 /// الهدف (To Accio §5/§47): كل الأرقام المالية تظهر "3,500 ج" وكل التواريخ
 /// "الخميس 8 أكتوبر · 09:05" في كل الشاشات، بدل DateTime.toString() الخام.
+library;
+
+import 'text_normalize.dart';
+
+/// قراءة رقم من حقل نصي (أرقام عربية/إنجليزية). null لو فاضي/غلط.
+double? parseMoney(String raw) =>
+    double.tryParse(normalizeArabic(raw.trim()));
 
 const List<String> _arMonths = [
   'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',

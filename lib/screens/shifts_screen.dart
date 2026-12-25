@@ -18,7 +18,6 @@ import 'closing_receipt_screen.dart';
 import 'form_sheet.dart';
 import 'shift_definitions_form.dart';
 import 'void_dialog.dart';
-import 'receivables_screen.dart' show parseMoney;
 
 String _m(double v) => money(v);
 

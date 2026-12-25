@@ -3,10 +3,6 @@ part of '../local_command_parser.dart';
 // قواميس الكلمات (بيانات ثابتة): أرقام بالكلام، وحدات، أدوار، كلمات وقف، شهور وأيام.
 // نقل حرفي من local_command_parser.dart (المرحلة 9) — بدون أي تغيير في المنطق.
 
-const String _arDigits = '٠١٢٣٤٥٦٧٨٩';
-
-const String _faDigits = '۰۱۲۳۴۵۶۷۸۹';
-
 const Map<String, int> _months = {
   'يناير': 1,
   'فبراير': 2,

@@ -9,7 +9,6 @@ import '../services/app_state.dart';
 import '../services/storage_service.dart';
 import 'form_sheet.dart';
 import 'supplier_orders_screen.dart';
-import 'receivables_screen.dart' show parseMoney;
 
 /// النواقص — قائمة «لازم أشتري». مش مخزون: مفيش رصيد ولا خصم تلقائي ولا
 /// أي أثر على حسابات الموردين أو الفلوس.

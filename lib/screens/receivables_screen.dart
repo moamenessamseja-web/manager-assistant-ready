@@ -9,13 +9,8 @@ import '../design/semantic.dart';
 import '../design/widgets.dart';
 import '../models/customer.dart';
 import '../services/app_state.dart';
-import '../services/local_command_parser.dart';
 import '../services/storage_service.dart';
 import 'customer_details_screen.dart';
-
-/// قراءة رقم من حقل نصي (أرقام عربية/إنجليزية). null لو فاضي/غلط.
-double? parseMoney(String raw) =>
-    double.tryParse(LocalCommandParser.normalize(raw.trim()));
 
 /// المستحقات — الفلوس اللي لنا برّه (عملاء بيشتروا بالآجل). تبويب رئيسي بدل
 /// «بريف» (البريف لسه موجود في القائمة الجانبية).

@@ -1,4 +1,4 @@
-import '../services/attendance_rules.dart';
+import 'attendance_status.dart';
 
 /// حركة نقدية يدوية داخل الشيفت: دخل آخر أو مصروف تشغيل.
 class CashEntry {

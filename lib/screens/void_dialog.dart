@@ -5,7 +5,6 @@ import '../models/audit_entry.dart';
 import '../services/app_error_service.dart';
 import '../design/format.dart';
 import '../services/storage_service.dart';
-import 'receivables_screen.dart' show parseMoney;
 
 /// بيسأل عن سبب إلغاء حركة مالية (إجباري). الحركة مش بتتمسح من التاريخ:
 /// بتتحفظ كاملة في «سجل التصحيحات» مع السبب والوقت.

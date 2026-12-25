@@ -9,7 +9,6 @@ import '../models/audit_entry.dart';
 import '../models/customer.dart';
 import '../services/app_state.dart';
 import '../services/storage_service.dart';
-import 'receivables_screen.dart' show parseMoney;
 import 'statement_screen.dart';
 import '../services/statement_service.dart';
 import 'void_dialog.dart';
