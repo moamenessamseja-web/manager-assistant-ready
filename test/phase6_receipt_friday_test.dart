@@ -214,6 +214,10 @@ void main() {
     });
     tearDown(() => NotificationService.backend = original);
 
+    // الجدولة الفعلية بتتجاهل أي موعد فات حسب ساعة الجهاز، فلازم «الدلوقتي»
+    // هنا يبقى في المستقبل، وإلا الاختبار يقع لوحده مع مرور الأيام.
+    final future = DateTime(DateTime.now().year + 1, 1, 10, 9);
+
     test('upcoming: أقرب ٨ جمع الساعة ١٠، كلها بعد الدلوقتي وبينهم ٧ أيام', () {
       final now = DateTime(2026, 12, 12, 9); // السبت
       final u = WeeklyDigest.upcoming(now);
@@ -236,7 +240,7 @@ void main() {
     });
 
     test('sync: بيجدول ٨ إشعارات بنص ثابت من غير أي رقم', () async {
-      final res = await WeeklyDigest.sync(now: DateTime(2026, 12, 12, 9));
+      final res = await WeeklyDigest.sync(now: future);
       expect(res!.success, isTrue);
       expect(fake.scheduled, hasLength(8));
       expect(fake.scheduled.map((s) => s.id).toSet(), hasLength(8)); // ids مختلفة
@@ -252,7 +256,7 @@ void main() {
 
     test('منبه دقيق مش مسموح: بيجدول تقريبي وبيعلّم النتيجة inexact', () async {
       fake.exact = false;
-      final res = await WeeklyDigest.sync(now: DateTime(2026, 12, 12, 9));
+      final res = await WeeklyDigest.sync(now: future);
       expect(res!.success, isTrue);
       expect(res.message, 'inexact');
       expect(fake.scheduled.every((s) => !s.exact), isTrue);
@@ -260,7 +264,7 @@ void main() {
 
     test('صلاحية الإشعارات مقفولة: مفيش جدولة، والنتيجة permission_required', () async {
       fake.perm = false;
-      final res = await WeeklyDigest.sync(now: DateTime(2026, 12, 12, 9));
+      final res = await WeeklyDigest.sync(now: future);
       expect(res!.success, isFalse);
       expect(res.status, 'permission_required');
       expect(fake.scheduled, isEmpty);
@@ -268,7 +272,7 @@ void main() {
 
     test('الإيقاف من الإعدادات: بيلغي كل السلسلة ومفيش جدولة', () async {
       await NotificationPrefs.setWeeklySummary(false);
-      final res = await WeeklyDigest.sync(now: DateTime(2026, 12, 12, 9));
+      final res = await WeeklyDigest.sync(now: future);
       expect(res, isNull);
       expect(fake.scheduled, isEmpty);
       expect(fake.cancelled.toSet(),
