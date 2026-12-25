@@ -6,6 +6,14 @@
 > Evidence levels: *CI* = analyze + `flutter test` + APK build on GitHub Actions; *Device* = owner ran the APK.
 > No Dart/Flutter SDK is available to the engineering sessions, so nothing is "run locally".
 
+## Session 23 (2026-12-25)
+| Item | Status | Notes |
+|---|---|---|
+| Mission Phase 1 (one-way dependencies, no cycles) | Implemented, not yet verified | CI #173 green; device check pending |
+| Mission Phase 2 (split large screens) | Not started | |
+| Mission Phase 3 (repositories over StorageService) | Not started | |
+| Decimal / thousands input in money fields | Not started | Pre-existing; needs owner approval |
+
 ## 0. Session 9 features (branch `feature/ui-statements-corrections`, code `2fc661e`, build-142)
 Last updated: 2026-12-05 (Session 11). CI = green for d1d0517 (run #144, build-144); build-142 (2fc661e) is the last owner-reported good APK. Owner: manually downloaded the APK and reported success (no per-feature detail).
 

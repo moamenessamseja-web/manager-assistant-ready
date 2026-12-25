@@ -1,3 +1,8 @@
+# Session 23 — 2026-12-25 (branch refactor/phase1-untangle, not merged)
+- Added the 2026-12-25 mission brief.
+- `3d44766` Phase 1 untangling (parseMoney/normalizer -> design, attendance types -> models, layering guard test). Run #172 RED (pre-existing expired test).
+- `acfda03` test(phase6): future `now` so the Friday-series tests no longer expire. Run #173 GREEN -> `build-173`.
+
 # Session 22 — 2026-12-16 (branch feature/phase0-stable-signing, fast-forwarded into main)
 - `32ba047`..`5587106` Phase 0: workflow steps «Configure stable release signing» + «Verify the APK is signed with the stable key» (no fallback key; fingerprint check against `signing/EXPECTED_CERT_SHA256.txt`; fingerprint in release notes), `.gitignore` for key files, `test/phase0_signing_guard_test.dart`, `signing/CUSTOMER_REINSTALL_AR.md`. Runs #165-#170 (#170 green -> `build-170`).
 - README.md / README_AR.md: describe backup/restore (manual JSON export, checksum, full-replace restore with automatic safety backup), sharing (statements, closing receipt text/PNG, supplier orders), stable signing; removed the outdated "no backup" / "debug key" statements.

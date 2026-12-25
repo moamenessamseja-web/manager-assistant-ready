@@ -1,3 +1,9 @@
+# Handoff — SESSION 23 (2026-12-25) — read this block first
+- **Newest CI-green: `build-173` = `acfda03`** on `refactor/phase1-untangle` (mission `mission_2026-12-25.md`, Phase 1). Not device-tested, NOT merged to main.
+- Waiting on owner: device check, merge approval, decimal-money fix (see IMPLEMENTATION_STATE Session 23), meaning of "screens must not import screens".
+- Do not: add upward imports or cycles (guard test); use fixed past dates in tests that reach `NotificationService.scheduleSeries`; commit keys/tokens (repo is PUBLIC).
+- Next: Phase 2 (split employee_details and shifts; no behaviour/text change).
+
 # Handoff — SESSION 22 (2026-12-16) — read this block first
 - **Phase 0 (stable signing) is implemented and CI-green: `build-170` = `5587106`** (run #170, SHA-256 `9c5cb5f9…e1fb`), branch `feature/phase0-stable-signing` = everything from phases 1-9 + signing. Owner approved fast-forwarding it into `main`; the main build must carry the same certificate fingerprint (**`810e157600d8b4f8f9465f05398e9283fc0fd83dcc2a758cdd7cfedf328881b5`**, also in `signing/EXPECTED_CERT_SHA256.txt` and in every release's notes).
 - Owner-confirmed on device: `build-164` (phase 9) tested "good job"; `build-170` installed after uninstalling the old versions. **Still unconfirmed:** a newer build installing over `build-170` (the main build) — ask for that result.
