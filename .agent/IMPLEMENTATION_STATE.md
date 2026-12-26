@@ -1,4 +1,4 @@
-# Session 23b — 2026-12-25 — Mission Phase 2 — run #175 GREEN -> `build-175` (`bd8cfc3`), branch `refactor/phase2-screens` (from phase 1); not device-tested, not merged
+# Session 23b — 2026-12-26 — Mission Phase 2 — run #175 GREEN -> `build-175` (`bd8cfc3`), branch `refactor/phase2-screens` (from phase 1); not device-tested, not merged
 - `employee_details`, `shifts`, `chat`, `supplier_details` split into `screens/<feature>/` (real libraries, no `part`). Screens keep state + wiring. Line counts 1263->332, 1098->484, 968->373, 842->~400.
 - String literals identical before/after (only `_m(` -> `money(`, same function). Guard: `test/phase2_screens_test.dart`.
 - Run #174 RED: two private names missed by the split (`_m` tear-off, `_PulsingMic`); fixed in `bd8cfc3`.
