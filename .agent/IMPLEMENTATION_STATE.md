@@ -1,3 +1,11 @@
+# Session 23b — 2026-12-25 — Mission Phase 2 — run #175 GREEN -> `build-175` (`bd8cfc3`), branch `refactor/phase2-screens` (from phase 1); not device-tested, not merged
+- `employee_details`, `shifts`, `chat`, `supplier_details` split into `screens/<feature>/` (real libraries, no `part`). Screens keep state + wiring. Line counts 1263->332, 1098->484, 968->373, 842->~400.
+- String literals identical before/after (only `_m(` -> `money(`, same function). Guard: `test/phase2_screens_test.dart`.
+- Run #174 RED: two private names missed by the split (`_m` tear-off, `_PulsingMic`); fixed in `bd8cfc3`.
+- Not covered by automated tests: most moved sheets/dialogs. Device check needed: employee sheets (advance/payment/deduction/bonus/tip/note/edit/absence), supplier sheets (delivery/payment/edit), shift start/close/entry, chat mic.
+- Found: language switch exists (`design/strings.dart`, Settings) but covers only a small part of the UI (~28 `L.t` calls vs ~1,200 Arabic literals in screens). Several amount fields call `double.tryParse` directly, so Arabic digits are rejected there (e.g. employee money sheets). Not changed.
+- Next: owner device-tests build-175; decisions: money-input fix, full Arabic/English localization, Phase 3.
+
 # Session 23 — 2026-12-25 — Mission 2026-12-25, Phase 1 — run #173 GREEN -> `build-173` (`acfda03`), branch `refactor/phase1-untangle` (from `main` 2377c06); not device-tested, not merged
 - Brief (verbatim): `mission_2026-12-25.md`. Three phases; only Phase 1 was ordered.
 - Done: `parseMoney` -> `design/format.dart`; its normalizer -> `design/text_normalize.dart` (moving parseMoney alone would have made design import services); `LocalCommandParser.normalize` delegates. `AttendanceStatus/AttendanceRef/DayAttendance` -> `models/attendance_status.dart` (re-exported by the service). Graph: 0 upward imports, 0 cycles; guard `test/phase1_layering_test.dart`.

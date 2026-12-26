@@ -1,3 +1,7 @@
+# Handoff — SESSION 23b (2026-12-25) — read this block first
+- **Newest CI-green: `build-175` = `bd8cfc3`** on `refactor/phase2-screens` (Phase 1 + 2). Not device-tested, NOT merged.
+- Do not: merge without owner approval; start Phase 3 before the device check; grow the four split screens past 500 lines (guard test).
+
 # Handoff — SESSION 23 (2026-12-25) — read this block first
 - **Newest CI-green: `build-173` = `acfda03`** on `refactor/phase1-untangle` (mission `mission_2026-12-25.md`, Phase 1). Not device-tested, NOT merged to main.
 - Waiting on owner: device check, merge approval, decimal-money fix (see IMPLEMENTATION_STATE Session 23), meaning of "screens must not import screens".

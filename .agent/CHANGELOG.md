@@ -1,3 +1,6 @@
+# Session 23b — 2026-12-25 (branch refactor/phase2-screens, not merged)
+- `494fc21` Phase 2: four large screens split (run #174 RED). `bd8cfc3` fix two missed names. Run #175 GREEN -> `build-175`.
+
 # Session 23 — 2026-12-25 (branch refactor/phase1-untangle, not merged)
 - Added the 2026-12-25 mission brief.
 - `3d44766` Phase 1 untangling (parseMoney/normalizer -> design, attendance types -> models, layering guard test). Run #172 RED (pre-existing expired test).

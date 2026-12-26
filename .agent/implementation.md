@@ -6,6 +6,12 @@
 > Evidence levels: *CI* = analyze + `flutter test` + APK build on GitHub Actions; *Device* = owner ran the APK.
 > No Dart/Flutter SDK is available to the engineering sessions, so nothing is "run locally".
 
+## Session 23b (2026-12-25)
+| Item | Status | Notes |
+|---|---|---|
+| Mission Phase 2 (employee_details, shifts, chat, supplier_details) | Implemented, not yet verified | CI #175 green; device check pending |
+| Arabic/English across the whole app | Partially implemented | switch + direction + nav/settings only |
+
 ## Session 23 (2026-12-25)
 | Item | Status | Notes |
 |---|---|---|
