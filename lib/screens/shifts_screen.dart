@@ -10,16 +10,17 @@ import '../services/attendance_rules.dart';
 import '../services/closing_service.dart';
 import '../services/day_start_prefs.dart';
 import '../services/shift_definitions.dart';
-import '../services/shift_handover.dart';
 import '../services/storage_service.dart';
-import '../services/cafe_profile_service.dart';
-import '../services/closing_receipt.dart';
-import 'closing_receipt_screen.dart';
 import 'form_sheet.dart';
 import 'shift_definitions_form.dart';
 import 'void_dialog.dart';
+import 'shifts/close_shift_form.dart';
+import 'shifts/entry_forms.dart';
+import 'shifts/start_shift_form.dart';
+import 'shifts/totals_view.dart';
 
-String _m(double v) => money(v);
+export 'shifts/shift_entry.dart';
+export 'shifts/totals_view.dart';
 
 /// إقفال الشيفت والإقفال اليومي. كل شيفت له إقفاله المستقل؛ «إقفال اليوم» اختياري
 /// بيجمّع لقطات شيفتات نفس اليوم التشغيلي من غير ما يلغيها.
@@ -124,7 +125,7 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
               backgroundColor: AppColors.warning.withValues(alpha: 0.12),
               child: Text(
                 '⚠️ فيه حركات اتغيّرت بعد إقفال الشيفت ده (إلغاء أو تسجيل بتاريخ سابق). '
-                'الأرقام فوق هي اللقطة وقت الإقفال. الأرقام الحالية: داخل ${_m(drift.cashIn)} · خارج ${_m(drift.cashOut)}.',
+                'الأرقام فوق هي اللقطة وقت الإقفال. الأرقام الحالية: داخل ${money(drift.cashIn)} · خارج ${money(drift.cashOut)}.',
                 style: AppText.caption,
               ),
             ),
@@ -190,8 +191,8 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
           reason: reason,
           at: at,
           summary:
-              'إقفال ${s.name} (${s.businessDate}) — صافي حركة الكاش ${_m(t.netCashMovement)}'
-              '${before.countedCash == null ? '' : ' · معدود ${_m(before.countedCash!)}'}'),
+              'إقفال ${s.name} (${s.businessDate}) — صافي حركة الكاش ${money(t.netCashMovement)}'
+              '${before.countedCash == null ? '' : ' · معدود ${money(before.countedCash!)}'}'),
       apply: () async => StorageService.saveShift(ClosingService.reopenShift(all, fresh)),
     );
     if (done && mounted) _snack('اتفتح ${s.name} تاني. اقفله لما تخلّص.');
@@ -223,7 +224,7 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
           reason: reason,
           at: at,
           summary:
-              'إقفال يومي ${d.businessDate} — صافي حركة الكاش ${_m(before.totals.netCashMovement)}'),
+              'إقفال يومي ${d.businessDate} — صافي حركة الكاش ${money(before.totals.netCashMovement)}'),
       apply: () => StorageService.removeDailyClosing(d.id),
     );
     if (done && mounted) _snack('اتفتح يوم ${d.businessDate}. جمّعه تاني لما تحب.');
@@ -256,7 +257,7 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
                 tilePadding: const EdgeInsets.symmetric(horizontal: AppSpace.x3),
                 title: Text(s.name),
                 subtitle: Text(s.isClosed
-                    ? '${_m(s.snapshot?.netCashMovement ?? 0)} صافي حركة الكاش · مقفول'
+                    ? '${money(s.snapshot?.netCashMovement ?? 0)} صافي حركة الكاش · مقفول'
                     : 'مفتوح'),
                 childrenPadding: const EdgeInsets.fromLTRB(
                     AppSpace.x3, 0, AppSpace.x3, AppSpace.x3),
@@ -295,7 +296,7 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
               backgroundColor: AppColors.warning.withValues(alpha: 0.12),
               child: Text(
                 'حركات وقعت خارج أي شيفت في اليوم ده (مش داخلة في الإجمالي فوق): '
-                'داخل ${_m(out.cashIn)} · خارج ${_m(out.cashOut)} · بيع آجل ${_m(out.creditSales)} · توريد بالأجل ${_m(out.supplierPurchases)}.',
+                'داخل ${money(out.cashIn)} · خارج ${money(out.cashOut)} · بيع آجل ${money(out.creditSales)} · توريد بالأجل ${money(out.supplierPurchases)}.',
                 style: AppText.caption,
               ),
             ),
@@ -307,7 +308,7 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
 
   // ───────────────────────── نماذج ─────────────────────────
 
-  Future<void> _startShift() => showFormSheet<void>(context, _StartForm(dayStart: _dayStart));
+  Future<void> _startShift() => showFormSheet<void>(context, StartShiftForm(dayStart: _dayStart));
 
   Future<void> _editDefinitions() async {
     await showFormSheet<bool>(context, const ShiftDefinitionsForm());
@@ -315,13 +316,13 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
   }
 
   Future<void> _closeShift(Shift s) =>
-      showFormSheet<void>(context, _CloseForm(shift: s, live: _live(s)));
+      showFormSheet<void>(context, CloseShiftForm(shift: s, live: _live(s)));
 
   Future<void> _addEntry(Shift s, String kind) =>
-      showFormSheet<void>(context, _EntryForm(shift: s, kind: kind));
+      showFormSheet<void>(context, CashEntryForm(shift: s, kind: kind));
 
   Future<void> _editCashSales(Shift s) =>
-      showFormSheet<void>(context, _CashSalesForm(shift: s));
+      showFormSheet<void>(context, CashSalesForm(shift: s));
 
   // ───────────────────────── بناء ─────────────────────────
 
@@ -375,7 +376,7 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
               leading: Icon(s.isClosed ? Icons.lock_outline : Icons.lock_open, size: 18),
               title: Text(s.name),
               subtitle: Text(s.isClosed
-                  ? 'صافي حركة الكاش ${_m(s.snapshot?.netCashMovement ?? 0)}${s.variance(s.snapshot ?? const ShiftTotals()) == null ? '' : ' · الفرق ${_m(s.variance(s.snapshot ?? const ShiftTotals())!)}'}'
+                  ? 'صافي حركة الكاش ${money(s.snapshot?.netCashMovement ?? 0)}${s.variance(s.snapshot ?? const ShiftTotals()) == null ? '' : ' · الفرق ${money(s.variance(s.snapshot ?? const ShiftTotals())!)}'}'
                   : 'مفتوح'),
               trailing: s.isClosed &&
                       ClosingService.driftOf(s,
@@ -479,619 +480,3 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
   }
 }
 
-/// عرض أرقام فترة: حركة الكاش (داخل/خارج) منفصلة عن الأرصدة (مش كاش).
-class TotalsView extends StatelessWidget {
-  final ShiftTotals totals;
-  final Shift? shift;
-  const TotalsView({super.key, required this.totals, this.shift});
-
-  Widget _line(String label, double v, {bool bold = false, Color? color}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(children: [
-          Expanded(child: Text(label, style: bold ? AppText.label : AppText.body.copyWith(fontSize: 14))),
-          Text(_m(v),
-              style: (bold ? AppText.label : AppText.body.copyWith(fontSize: 14))
-                  .copyWith(color: color, fontWeight: bold ? FontWeight.w700 : null)),
-        ]),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final t = totals;
-    final s = shift;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('كاش داخل', style: AppText.caption),
-      _line('مبيعات كاش', t.cashSales),
-      _line('دخل نقدي آخر', t.otherIncome),
-      _line('تحصيل ديون عملاء قدامى', t.collections),
-      _line('إجمالي الداخل', t.cashIn, bold: true, color: AppColors.success),
-      const SizedBox(height: AppSpace.x2),
-      Text('كاش خارج', style: AppText.caption),
-      _line('سداد موردين', t.supplierPayments),
-      _line('سلف عاملين', t.advances),
-      _line('مرتبات مدفوعة', t.salaries),
-      _line('مصروفات تشغيل', t.expenses),
-      _line('إجمالي الخارج', t.cashOut, bold: true, color: AppColors.danger),
-      const Divider(),
-      _line('صافي حركة الكاش المسجّلة', t.netCashMovement, bold: true),
-      if (s != null) ...[
-        _line('كاش افتتاحي', s.openingCash),
-        _line('المتوقع في الدرج', s.expectedCash(t), bold: true),
-        if (s.countedCash != null) _line('المعدود فعليًا', s.countedCash!),
-        if (s.variance(t) != null)
-          _line('الفرق (المعدود − المتوقع)', s.variance(t)!,
-              bold: true, color: s.variance(t)!.abs() < 0.005 ? AppColors.success : AppColors.warning),
-      ],
-      const Divider(),
-      Text('أرصدة (مش كاش)', style: AppText.caption),
-      _line('بيع آجل للعملاء (زوّد الحسابات)', t.creditSales),
-      _line('توريد بالأجل (زوّد المستحق للموردين)', t.supplierPurchases),
-    ]);
-  }
-}
-
-class _StartForm extends StatefulWidget {
-  final DayStart dayStart;
-  const _StartForm({required this.dayStart});
-  @override
-  State<_StartForm> createState() => _StartFormState();
-}
-
-class _StartFormState extends State<_StartForm> {
-  late final List<ShiftDefinition> _defs = ShiftDefinitions.read();
-  late final TextEditingController _name;
-  late final TextEditingController _cash;
-  final String _id = const Uuid().v4();
-  late final _people = StorageService.employees().where((e) => !e.archived).toList();
-  final Set<String> _staff = {};
-  String? _custodian;
-  late int? _plannedStart = _defs.first.startMinute;
-  late int? _plannedEnd = _defs.first.endMinute;
-  String? _error;
-  bool _saving = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _name = TextEditingController(text: _defs.first.name);
-    final s = ClosingService.suggestedOpeningCash(StorageService.shifts());
-    _cash = TextEditingController(text: s == 0 ? '' : s.toStringAsFixed(s == s.roundToDouble() ? 0 : 2));
-  }
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _cash.dispose();
-    super.dispose();
-  }
-
-  String _fmt(int minutes) => formatDayStart(minutes ~/ 60, minutes % 60);
-
-  /// «اتقفل على X وبتفتح بـ Y (فرق Z)» — بيتحدّث مع الكتابة. null لو مفيش شيفت
-  /// سابق أو الرقم مش صالح (الخطأ بيظهر عند الحفظ).
-  String? _handoverLine() {
-    final txt = _cash.text.trim();
-    final v = txt.isEmpty ? 0.0 : parseMoney(txt);
-    if (v == null) return null;
-    return ClosingService.openingHandoverLine(StorageService.shifts(), v, fmt: _m);
-  }
-
-  Future<void> _pickPlanned(bool isStart) async {
-    final cur = (isStart ? _plannedStart : _plannedEnd) ?? (isStart ? 8 * 60 : 16 * 60);
-    final t = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: cur ~/ 60, minute: cur % 60),
-      helpText: isStart ? 'ميعاد بداية الشيفت (مخطط)' : 'ميعاد نهاية الشيفت (مخطط)',
-      initialEntryMode: TimePickerEntryMode.input,
-    );
-    if (t == null || !mounted) return;
-    setState(() {
-      if (isStart) {
-        _plannedStart = t.hour * 60 + t.minute;
-      } else {
-        _plannedEnd = t.hour * 60 + t.minute;
-      }
-    });
-  }
-
-  Future<void> _save() async {
-    if (_saving) return;
-    final cash = _cash.text.trim().isEmpty ? 0.0 : parseMoney(_cash.text);
-    if (cash == null || cash < 0) {
-      setState(() => _error = 'اكتب الكاش الافتتاحي أرقام فقط (أو سيبه فاضي = صفر).');
-      return;
-    }
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      final s = ClosingService.startShift(StorageService.shifts(),
-          id: _id,
-          name: _name.text,
-          openingCash: cash,
-          now: DateTime.now(),
-          startHour: widget.dayStart.hour,
-          startMinute: widget.dayStart.minute,
-          participantIds: _staff.toList(),
-          custodianId: _custodian,
-          plannedStartMinute: _plannedStart,
-          plannedEndMinute: _plannedEnd);
-      await StorageService.saveShift(s);
-      if (mounted) Navigator.pop(context);
-    } on ClosingException catch (e) {
-      setState(() {
-        _error = e.message;
-        _saving = false;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => FormSheet(
-        title: 'ابدأ شيفت',
-        error: _error,
-        saving: _saving,
-        onSave: _save,
-        saveLabel: 'ابدأ',
-        children: [
-          Wrap(spacing: AppSpace.x2, children: [
-            for (final d in _defs)
-              ActionChip(
-                label: Text(d.name),
-                // الاختصار بيحط الاسم ومواعيد التعريف (ولو التعريف من غير مواعيد بيفضّيها).
-                onPressed: () => setState(() {
-                  _name.text = d.name;
-                  _plannedStart = d.startMinute;
-                  _plannedEnd = d.endMinute;
-                }),
-              ),
-          ]),
-          TextField(controller: _name, decoration: const InputDecoration(labelText: 'اسم الشيفت')),
-          TextField(
-              controller: _cash,
-              keyboardType: TextInputType.number,
-              onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(labelText: 'الكاش الافتتاحي في الدرج (جنيه)')),
-          if (_handoverLine() != null) Text(_handoverLine()!, style: AppText.caption),
-          if (_people.isNotEmpty) ...[
-            Text('الموظفين المشاركين (اختياري)', style: AppText.label),
-            Wrap(spacing: AppSpace.x2, children: [
-              for (final e in _people)
-                FilterChip(
-                  label: Text(e.name),
-                  selected: _staff.contains(e.id),
-                  onSelected: (v) => setState(() {
-                    if (v) {
-                      _staff.add(e.id);
-                    } else {
-                      _staff.remove(e.id);
-                      if (_custodian == e.id) _custodian = null;
-                    }
-                  }),
-                ),
-            ]),
-            Text('مسؤول العهدة (اختياري)', style: AppText.label),
-            Wrap(spacing: AppSpace.x2, children: [
-              for (final e in _people)
-                ChoiceChip(
-                  label: Text(e.name),
-                  selected: _custodian == e.id,
-                  onSelected: (v) => setState(() {
-                    if (v) {
-                      _custodian = e.id;
-                      _staff.add(e.id);
-                    } else {
-                      _custodian = null;
-                    }
-                  }),
-                ),
-            ]),
-          ],
-          Text('مواعيد الشيفت المخططة (اختياري)', style: AppText.label),
-          Row(children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => _pickPlanned(true),
-                child: Text(_plannedStart == null ? 'بداية مخططة' : 'من ${_fmt(_plannedStart!)}'),
-              ),
-            ),
-            const SizedBox(width: AppSpace.x2),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => _pickPlanned(false),
-                child: Text(_plannedEnd == null ? 'نهاية مخططة' : 'إلى ${_fmt(_plannedEnd!)}'),
-              ),
-            ),
-          ]),
-          if (_plannedStart != null || _plannedEnd != null)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: () => setState(() {
-                  _plannedStart = null;
-                  _plannedEnd = null;
-                }),
-                child: const Text('مسح المواعيد'),
-              ),
-            ),
-        ],
-      );
-}
-
-class _CloseForm extends StatefulWidget {
-  final Shift shift;
-  final ShiftTotals live;
-  const _CloseForm({required this.shift, required this.live});
-  @override
-  State<_CloseForm> createState() => _CloseFormState();
-}
-
-class _CloseFormState extends State<_CloseForm> {
-  final _counted = TextEditingController();
-  final _note = TextEditingController();
-  String? _error;
-  bool _saving = false;
-  ShiftHandover? _handover;
-  Shift? _closed;
-
-  @override
-  void dispose() {
-    _counted.dispose();
-    _note.dispose();
-    super.dispose();
-  }
-
-  /// القيمة المعدودة لو الخانة فيها رقم صالح، وإلا null (للعرض الحي بس).
-  double? get _countedValue {
-    final t = _counted.text.trim();
-    if (t.isEmpty) return null;
-    final v = parseMoney(t);
-    return (v == null || v < 0) ? null : v;
-  }
-
-  Future<void> _save() async {
-    if (_saving) return;
-    double? counted;
-    if (_counted.text.trim().isNotEmpty) {
-      counted = parseMoney(_counted.text);
-      if (counted == null || counted < 0) {
-        setState(() => _error = 'الكاش المعدود أرقام فقط.');
-        return;
-      }
-    }
-    final expected = widget.shift.expectedCash(widget.live);
-    if (ClosingService.varianceNeedsNote(counted: counted, expected: expected) &&
-        _note.text.trim().isEmpty) {
-      setState(() => _error = 'فيه فرق بين المعدود والمتوقع — اكتب سبب الفرق.');
-      return;
-    }
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      final s = StorageService.shifts().firstWhere((x) => x.id == widget.shift.id);
-      ClosingService.closeShift(s,
-          now: DateTime.now(),
-          countedCash: counted,
-          note: _note.text,
-          employees: StorageService.employees(),
-          suppliers: StorageService.suppliers(),
-          customers: StorageService.customers());
-      await StorageService.saveShift(s);
-      final handover = ShiftHandover.of(s,
-          totals: s.snapshot ?? widget.live,
-          customers: StorageService.customers(),
-          suppliers: StorageService.suppliers(),
-          commitments: StorageService.commitments(),
-          shortages: StorageService.shortages(),
-          now: DateTime.now());
-      if (!mounted) return;
-      // بعد الحفظ الفعلي بس: الشيت نفسه بيتحوّل لورقة التسليم.
-      setState(() {
-        _closed = s;
-        _handover = handover;
-        _saving = false;
-      });
-    } on ClosingException catch (e) {
-      setState(() {
-        _error = e.message;
-        _saving = false;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final closed = _closed;
-    final handover = _handover;
-    if (closed != null && handover != null) {
-      return _HandoverSheet(shift: closed, handover: handover);
-    }
-    final expected = widget.shift.expectedCash(widget.live);
-    final counted = _countedValue;
-    final needsNote = ClosingService.varianceNeedsNote(counted: counted, expected: expected);
-    final diff = counted == null ? null : counted - expected;
-    return FormSheet(
-      title: 'إقفال الشيفت',
-      error: _error,
-      saving: _saving,
-      onSave: _save,
-      saveLabel: 'اقفل الشيفت',
-      children: [
-        Text('الكاش المتوقع في الدرج: ${_m(expected)}'),
-        TextField(
-            controller: _counted,
-            keyboardType: TextInputType.number,
-            onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(labelText: 'الكاش المعدود فعليًا')),
-        if (diff != null)
-          Text(
-            needsNote
-                ? '${diff > 0 ? 'زيادة' : 'عجز'} ${_m(diff.abs())} — اكتب السبب تحت'
-                : 'مفيش فرق ✓',
-            style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: needsNote ? AppColors.warning : AppColors.success),
-          ),
-        TextField(
-            controller: _note,
-            decoration: InputDecoration(
-                labelText: needsNote ? 'سبب الفرق (إجباري)' : 'ملاحظة التسليم (اختياري)')),
-        const Text('بعد الإقفال أرقام الشيفت بتتثبّت (لقطة). أي تعديل بعد كده بيظهر كتنبيه.',
-            style: TextStyle(fontSize: 12)),
-      ],
-    );
-  }
-}
-
-/// ورقة التسليم: بتظهر في نفس الشيت بعد ما القفل يتحفظ فعلًا. أرقام للعرض فقط.
-class _HandoverSheet extends StatelessWidget {
-  final Shift shift;
-  final ShiftHandover handover;
-  const _HandoverSheet({required this.shift, required this.handover});
-
-  Widget _row(String label, String value, {bool bold = false, Color? color}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(children: [
-          Expanded(child: Text(label, style: bold ? AppText.label : AppText.body.copyWith(fontSize: 14))),
-          Text(value,
-              style: (bold ? AppText.label : AppText.body.copyWith(fontSize: 14))
-                  .copyWith(color: color, fontWeight: bold ? FontWeight.w700 : null)),
-        ]),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final h = handover;
-    final v = h.variance;
-    final custodian = shift.custodianId;
-    String? custodianName;
-    if (custodian != null) {
-      for (final e in StorageService.employees()) {
-        if (e.id == custodian) custodianName = e.name;
-      }
-    }
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-          AppSpace.x4, AppSpace.x4, AppSpace.x4, MediaQuery.of(context).padding.bottom + AppSpace.x4),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('ورقة التسليم — ${shift.name}', style: Theme.of(context).textTheme.titleLarge),
-          Text('اتقفل ${friendlyDateTime(shift.closedAt ?? DateTime.now())}', style: AppText.caption),
-          const SizedBox(height: AppSpace.x3),
-          Flexible(
-            child: SingleChildScrollView(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text('الدرج', style: AppText.caption),
-                _row('كاش داخل', _m(h.cashIn), color: AppColors.success),
-                _row('كاش خارج', _m(h.cashOut), color: AppColors.danger),
-                _row('المتوقع في الدرج', _m(h.expected), bold: true),
-                if (h.counted != null) _row('المعدود فعليًا', _m(h.counted!)),
-                if (v != null)
-                  _row(
-                      h.balanced ? 'الفرق' : (v > 0 ? 'الفرق (زيادة)' : 'الفرق (عجز)'),
-                      h.balanced ? 'مفيش فرق ✓' : _m(v.abs()),
-                      bold: true,
-                      color: h.balanced ? AppColors.success : AppColors.warning),
-                const Divider(),
-                Text('الحسابات', style: AppText.caption),
-                _row('لك برّه (عملاء)', _m(h.receivables)),
-                _row('عليك (موردين)', _m(h.suppliersDue)),
-                const Divider(),
-                Text('اللي ورا الشيفت', style: AppText.caption),
-                _row('التزامات النهارده', '${h.commitmentsToday}'),
-                if (h.commitmentsOverdue > 0) _row('التزامات متأخرة', '${h.commitmentsOverdue}'),
-                _row('نواقص', '${h.shortages}'),
-                if (custodianName != null) ...[const Divider(), _row('مسؤول العهدة', custodianName)],
-                if (shift.note.isNotEmpty) ...[
-                  const SizedBox(height: AppSpace.x2),
-                  Text('ملاحظة: ${shift.note}'),
-                ],
-                const SizedBox(height: AppSpace.x2),
-                Text('أرقام للعرض فقط — مش حركة مالية ومش داخلة في أي حساب.', style: AppText.caption),
-              ]),
-            ),
-          ),
-          const SizedBox(height: AppSpace.x3),
-          OutlinedButton.icon(
-            key: const ValueKey('open-closing-receipt'),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => ClosingReceiptScreen(
-                receipt: ClosingReceipt.forShift(shift, handover,
-                    businessName: CafeProfileService.displayName, custodianName: custodianName),
-              ),
-            )),
-            icon: const Icon(Icons.receipt_long_outlined),
-            label: const Text('إيصال القفل (نص / صورة)'),
-          ),
-          const SizedBox(height: AppSpace.x2),
-          FilledButton(onPressed: () => Navigator.pop(context), child: const Text('تم')),
-        ]),
-      ),
-    );
-  }
-}
-
-class _EntryForm extends StatefulWidget {
-  final Shift shift;
-  final String kind;
-  const _EntryForm({required this.shift, required this.kind});
-  @override
-  State<_EntryForm> createState() => _EntryFormState();
-}
-
-class _EntryFormState extends State<_EntryForm> {
-  final _amount = TextEditingController();
-  final _note = TextEditingController();
-  final String _id = const Uuid().v4();
-  String? _error;
-  bool _saving = false;
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    _note.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (_saving) return;
-    final v = parseMoney(_amount.text);
-    if (v == null || v <= 0) {
-      setState(() => _error = 'اكتب المبلغ أرقام فقط وأكبر من صفر.');
-      return;
-    }
-    setState(() => _saving = true);
-    final s = StorageService.shifts().firstWhere((x) => x.id == widget.shift.id);
-    if (s.isClosed) {
-      setState(() {
-        _error = 'الشيفت اتقفل.';
-        _saving = false;
-      });
-      return;
-    }
-    if (!s.entries.any((e) => e.id == _id)) {
-      s.entries.add(CashEntry(
-          id: _id, kind: widget.kind, amount: v, note: _note.text.trim(), date: DateTime.now()));
-      await StorageService.saveShift(s);
-    }
-    if (mounted) Navigator.pop(context);
-  }
-
-  @override
-  Widget build(BuildContext context) => FormSheet(
-        title: widget.kind == 'income' ? 'دخل نقدي آخر' : 'مصروف نقدي (تشغيل)',
-        error: _error,
-        saving: _saving,
-        onSave: _save,
-        children: [
-          TextField(
-              controller: _amount,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'المبلغ (جنيه)')),
-          TextField(controller: _note, decoration: const InputDecoration(labelText: 'بيان (مثلًا: ثلج)')),
-        ],
-      );
-}
-
-class _CashSalesForm extends StatefulWidget {
-  final Shift shift;
-  const _CashSalesForm({required this.shift});
-  @override
-  State<_CashSalesForm> createState() => _CashSalesFormState();
-}
-
-class _CashSalesFormState extends State<_CashSalesForm> {
-  late final TextEditingController _v;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    final c = widget.shift.cashSales;
-    _v = TextEditingController(text: c == 0 ? '' : c.toStringAsFixed(c == c.roundToDouble() ? 0 : 2));
-  }
-
-  @override
-  void dispose() {
-    _v.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    final v = _v.text.trim().isEmpty ? 0.0 : parseMoney(_v.text);
-    if (v == null || v < 0) {
-      setState(() => _error = 'اكتب المبلغ أرقام فقط.');
-      return;
-    }
-    final s = StorageService.shifts().firstWhere((x) => x.id == widget.shift.id);
-    if (s.isClosed) {
-      setState(() => _error = 'الشيفت اتقفل.');
-      return;
-    }
-    s.cashSales = v;
-    await StorageService.saveShift(s);
-    if (mounted) Navigator.pop(context);
-  }
-
-  @override
-  Widget build(BuildContext context) => FormSheet(
-        title: 'مبيعات الكاش للشيفت',
-        error: _error,
-        onSave: _save,
-        children: [
-          const Text('إجمالي اللي اتباع كاش في الشيفت ده (مفيش كاشير في التطبيق، فبتدخله إنت). بيتحدّث لحد الإقفال.',
-              style: TextStyle(fontSize: 12)),
-          TextField(
-              controller: _v,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'إجمالي مبيعات الكاش (جنيه)')),
-        ],
-      );
-}
-
-/// أنواع الإدخال على الشيفت المفتوح اللي «الإجراء السريع» بيفتحها.
-enum ShiftQuickEntry { cashSales, income, expense }
-
-/// يفتح **نفس** نموذج الإدخال الموجود في شاشة الشيفت للشيفت المفتوح حاليًا.
-/// يرجّع false من غير ما يفتح ولا يسجّل حاجة لو مفيش شيفت مفتوح (الحركات دي
-/// بتتسجّل على شيفت بس؛ ماتغيّرش).
-bool openShiftEntryForm(BuildContext context, ShiftQuickEntry kind) {
-  final open = ClosingService.openShiftOf(StorageService.shifts());
-  if (open == null) return false;
-  final Widget form;
-  switch (kind) {
-    case ShiftQuickEntry.cashSales:
-      form = _CashSalesForm(shift: open);
-      break;
-    case ShiftQuickEntry.income:
-      form = _EntryForm(shift: open, kind: 'income');
-      break;
-    case ShiftQuickEntry.expense:
-      form = _EntryForm(shift: open, kind: 'expense');
-      break;
-  }
-  showFormSheet<void>(context, form);
-  return true;
-}
-
-/// يفتح نموذج «فتح شيفت» الموجود (نفس اللي في شاشة الشيفتات).
-void openStartShiftForm(BuildContext context) {
-  showFormSheet<void>(context, _StartForm(dayStart: DayStartPrefs.read()));
-}
-
-/// يفتح نموذج «إقفال الشيفت» الموجود للشيفت المفتوح. false لو مفيش شيفت مفتوح.
-bool openCloseShiftForm(BuildContext context) {
-  final open = ClosingService.openShiftOf(StorageService.shifts());
-  if (open == null) return false;
-  final live = ClosingService.totalsOfShift(open,
-      now: DateTime.now(),
-      employees: StorageService.employees(),
-      suppliers: StorageService.suppliers(),
-      customers: StorageService.customers());
-  showFormSheet<void>(context, _CloseForm(shift: open, live: live));
-  return true;
-}

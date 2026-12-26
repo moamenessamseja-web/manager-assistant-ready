@@ -11,6 +11,8 @@ import '../design/format.dart';
 import 'supplier_records.dart';
 import 'statement_screen.dart';
 import '../services/statement_service.dart';
+import 'supplier_details/sheets.dart';
+import 'supplier_details/widgets.dart';
 
 /// تفاصيل المورد — Premium Supplier Detail Screen
 /// إجراء يتفتح تلقائي أول ما الشاشة تظهر (من «الإجراء السريع»).
@@ -59,6 +61,7 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
     );
   }
 
+  void _refresh() => setState(() {});
 
   @override
   void initState() {
@@ -71,7 +74,7 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
         if (action == SupplierQuickAction.purchase) {
           _addPurchase();
         } else if (s.balanceDue > 0) {
-          _addPayment();
+          showSupplierQuickPaymentSheet(context, s, _refresh);
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('المورد ده مفيش عليه مستحقات للسداد.')),
@@ -194,7 +197,7 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: _FinanceTile(
+                      child: SupplierFinanceTile(
                         label: 'إجمالي البضاعة',
                         value: money(s.goodsTotal),
                         icon: Icons.inventory_2_outlined,
@@ -204,7 +207,7 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
                     ),
                     const SizedBox(width: AppSpace.x3),
                     Expanded(
-                      child: _FinanceTile(
+                      child: SupplierFinanceTile(
                         label: 'إجمالي المدفوع',
                         value: money(s.totalPaid),
                         icon: Icons.payments_outlined,
@@ -241,29 +244,29 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
           Row(
             children: [
               Expanded(
-                child: _ActionButton(
+                child: SupplierActionButton(
                   icon: Icons.local_shipping_outlined,
                   label: 'توريد متوقع',
                   color: AppColors.info,
-                  onTap: _addDelivery,
+                  onTap: () => showSupplierDeliverySheet(context, s, _refresh),
                 ),
               ),
               const SizedBox(width: AppSpace.x3),
               Expanded(
-                child: _ActionButton(
+                child: SupplierActionButton(
                   icon: Icons.payments_outlined,
                   label: 'تسجيل دفعة',
                   color: AppColors.success,
-                  onTap: s.balanceDue > 0 ? _addPayment : null,
+                  onTap: s.balanceDue > 0 ? () => showSupplierQuickPaymentSheet(context, s, _refresh) : null,
                 ),
               ),
               const SizedBox(width: AppSpace.x3),
               Expanded(
-                child: _ActionButton(
+                child: SupplierActionButton(
                   icon: Icons.edit_outlined,
                   label: 'تعديل',
                   color: AppColors.primary,
-                  onTap: _editDialog,
+                  onTap: () => showSupplierEditSheet(context, s, _refresh),
                 ),
               ),
             ],
@@ -329,7 +332,7 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
               child: Column(
                 children: [
                   for (var i = 0; i < s.deliveries.length; i++)
-                    _DeliveryRow(
+                    SupplierDeliveryRow(
                       delivery: s.deliveries[i],
                       onMarkReceived: () async {
                         s.deliveries[i].received = true;
@@ -374,7 +377,7 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
               child: Column(
                 children: [
                   for (var i = 0; i < s.payments.length; i++)
-                    _PaymentRow(
+                    SupplierPaymentRow(
                       payment: s.payments[i],
                       onDelete: () => _voidSupplierRecord('payment', 'دفعة للمورد', s.payments[i].amount,
                           s.payments[i].id, s.payments[i].toJson(), () => s.payments.removeAt(i)),
@@ -390,453 +393,5 @@ class _SupplierDetailsScreenState extends State<SupplierDetailsScreen> {
     );
   }
 
-  void _addDelivery() {
-    final item = TextEditingController(text: s.itemType);
-    final qty = TextEditingController();
-    final unit = TextEditingController();
-    DateTime expected = DateTime.now().add(const Duration(days: 1));
-
-    showAppBottomSheet(
-      context: context,
-      title: 'توريد متوقع جديد',
-      body: StatefulBuilder(
-        builder: (ctx, setD) => Padding(
-          padding: const EdgeInsets.all(AppSpace.x4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                controller: item,
-                decoration: const InputDecoration(labelText: 'الصنف'),
-              ),
-              const SizedBox(height: AppSpace.x3),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: qty,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'الكمية'),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpace.x3),
-                  Expanded(
-                    child: TextField(
-                      controller: unit,
-                      decoration: const InputDecoration(
-                        labelText: 'الوحدة',
-                        hintText: 'مثال: كيلو، كرتونة',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpace.x3),
-              Container(
-                padding: const EdgeInsets.all(AppSpace.x3),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceMuted,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.calendar_today_outlined, size: 16),
-                    const SizedBox(width: AppSpace.x2),
-                    Expanded(
-                      child: Text(
-                        'متوقع: ${friendlyDateTime(expected)}',
-                        style: AppText.body,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () async {
-                        final picked = await showDatePicker(
-                          context: ctx,
-                          initialDate: expected,
-                          firstDate: DateTime.now(),
-                          lastDate:
-                              DateTime.now().add(const Duration(days: 365)),
-                        );
-                        if (picked != null) setD(() => expected = picked);
-                      },
-                      child: const Text('تغيير'),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpace.x6),
-              FilledButton(
-                onPressed: () async {
-                  s.deliveries.add(Delivery(
-                    id: DateTime.now().millisecondsSinceEpoch.toString(),
-                    item: item.text.trim(),
-                    quantity: double.tryParse(qty.text),
-                    unit: unit.text.trim(),
-                    expectedDate: expected,
-                  ));
-                  await StorageService.saveSupplier(s);
-                  if (mounted) Navigator.pop(context);
-                  setState(() {});
-                },
-                child: const Text('إضافة التوريد'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _addPayment() {
-    final amount = TextEditingController();
-
-    showAppBottomSheet(
-      context: context,
-      title: 'تسجيل دفعة',
-      body: Padding(
-        padding: const EdgeInsets.all(AppSpace.x4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpace.x3),
-              decoration: BoxDecoration(
-                color: AppColors.accentTint,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.info_outline, color: AppColors.accentStrong),
-                  const SizedBox(width: AppSpace.x2),
-                  Expanded(
-                    child: Text(
-                      'المستحق للمورد: ${s.balanceDue.toStringAsFixed(0)} ج',
-                      style: AppText.body.copyWith(color: AppColors.accentStrong),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpace.x4),
-            TextField(
-              controller: amount,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'المبلغ (ج)',
-                hintText: 'مثال: 5000',
-              ),
-              autofocus: true,
-            ),
-            const SizedBox(height: AppSpace.x6),
-            FilledButton(
-              onPressed: () async {
-                final amt = double.tryParse(amount.text) ?? 0;
-                if (amt <= 0) return;
-                s.payments.add(SupplierPayment(
-                  id: DateTime.now().millisecondsSinceEpoch.toString(),
-                  amount: amt,
-                  date: DateTime.now(),
-                ));
-                await StorageService.saveSupplier(s);
-                if (mounted) Navigator.pop(context);
-                setState(() {});
-              },
-              child: const Text('تسجيل'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _editDialog() {
-    final name = TextEditingController(text: s.name);
-    final item = TextEditingController(text: s.itemType);
-    final phone = TextEditingController(text: s.phone);
-
-    showAppBottomSheet(
-      context: context,
-      title: 'تعديل ${s.name}',
-      body: Padding(
-        padding: const EdgeInsets.all(AppSpace.x4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              controller: name,
-              decoration: const InputDecoration(labelText: 'اسم المورد'),
-            ),
-            const SizedBox(height: AppSpace.x3),
-            TextField(
-              controller: item,
-              decoration: const InputDecoration(labelText: 'الصنف'),
-            ),
-            const SizedBox(height: AppSpace.x3),
-            TextField(
-              controller: phone,
-              keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'التليفون'),
-            ),
-            const SizedBox(height: AppSpace.x6),
-            FilledButton(
-              onPressed: () async {
-                if (name.text.trim().isEmpty) return;
-                s.name = name.text.trim();
-                s.itemType = item.text.trim();
-                s.phone = phone.text.trim();
-                await StorageService.saveSupplier(s);
-                if (mounted) Navigator.pop(context);
-                setState(() {});
-              },
-              child: const Text('حفظ'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
-/// Finance tile
-class _FinanceTile extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-  final VoidCallback? onTap;
-
-  const _FinanceTile({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: color.withValues(alpha: 0.06),
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpace.x3),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: color.withValues(alpha: 0.2)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(icon, size: AppIconSize.md, color: color),
-                  const Spacer(),
-                  if (onTap != null)
-                    const Icon(Icons.chevron_left,
-                        size: AppIconSize.sm, color: AppColors.textDisabled),
-                ],
-              ),
-              const SizedBox(height: AppSpace.x2),
-              Text(value,
-                  style: AppText.titleMedium.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: color,
-                  )),
-              Text(label, style: AppText.caption),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Action button
-class _ActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback? onTap;
-
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.color,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onTap != null;
-    final c = enabled ? color : AppColors.textDisabled;
-    return Material(
-      color: enabled ? c.withValues(alpha: 0.1) : AppColors.surfaceMuted,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-              horizontal: AppSpace.x2, vertical: AppSpace.x3),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(
-              color: enabled ? c.withValues(alpha: 0.3) : AppColors.border,
-            ),
-          ),
-          child: Column(
-            children: [
-              Icon(icon, size: AppIconSize.lg, color: c),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'Tajawal',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: c,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Delivery row
-class _DeliveryRow extends StatelessWidget {
-  final Delivery delivery;
-  final VoidCallback onMarkReceived;
-  final VoidCallback onDelete;
-  final bool isLast;
-
-  const _DeliveryRow({
-    required this.delivery,
-    required this.onMarkReceived,
-    required this.onDelete,
-    required this.isLast,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final dateStr = delivery.received
-        ? 'استُلم: ${delivery.receivedDate == null ? '-' : friendlyDateTime(delivery.receivedDate!)}'
-        : 'متوقع: ${friendlyDateTime(delivery.expectedDate)}';
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpace.x4,
-        vertical: AppSpace.x3,
-      ),
-      decoration: BoxDecoration(
-        border: isLast
-            ? null
-            : const Border(
-                bottom: BorderSide(color: AppColors.border, width: 0.5)),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            delivery.received ? Icons.check_circle : Icons.schedule,
-            size: AppIconSize.md,
-            color: delivery.received ? AppColors.success : AppColors.warning,
-          ),
-          const SizedBox(width: AppSpace.x3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(delivery.item, style: AppText.body.copyWith(fontSize: 14)),
-                Text(dateStr, style: AppText.caption),
-              ],
-            ),
-          ),
-          if (!delivery.received)
-            IconButton(
-              icon: const Icon(Icons.check, size: 18),
-              color: AppColors.success,
-              onPressed: onMarkReceived,
-              tooltip: 'تم الاستلام',
-              visualDensity: VisualDensity.compact,
-            ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline, size: 18),
-            color: AppColors.danger,
-            onPressed: () async {
-              onDelete();
-            },
-            visualDensity: VisualDensity.compact,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Payment row
-class _PaymentRow extends StatelessWidget {
-  final SupplierPayment payment;
-  final VoidCallback onDelete;
-  final bool isLast;
-
-  const _PaymentRow({
-    required this.payment,
-    required this.onDelete,
-    required this.isLast,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpace.x4,
-        vertical: AppSpace.x3,
-      ),
-      decoration: BoxDecoration(
-        border: isLast
-            ? null
-            : const Border(
-                bottom: BorderSide(color: AppColors.border, width: 0.5)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.payments_outlined,
-              size: AppIconSize.md, color: AppColors.success),
-          const SizedBox(width: AppSpace.x3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${payment.amount.toStringAsFixed(0)} ج',
-                  style: AppText.body.copyWith(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.success,
-                  ),
-                ),
-                Text(friendlyDateTime(payment.date), style: AppText.caption),
-              ],
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline, size: 18),
-            color: AppColors.danger,
-            onPressed: () async {
-              onDelete();
-            },
-            visualDensity: VisualDensity.compact,
-          ),
-        ],
-      ),
-    );
-  }
-}
