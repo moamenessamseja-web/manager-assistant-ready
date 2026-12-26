@@ -55,7 +55,7 @@ class _StartFormState extends State<StartShiftForm> {
     final txt = _cash.text.trim();
     final v = txt.isEmpty ? 0.0 : parseMoney(txt);
     if (v == null) return null;
-    return ClosingService.openingHandoverLine(StorageService.shifts(), v, fmt: _m);
+    return ClosingService.openingHandoverLine(StorageService.shifts(), v, fmt: money);
   }
 
   Future<void> _pickPlanned(bool isStart) async {

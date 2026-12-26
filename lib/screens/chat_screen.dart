@@ -323,7 +323,7 @@ class _S extends State<ChatScreen> {
           if (_listening)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: AppSpace.x2),
-              child: _PulsingMic(),
+              child: ChatPulsingMic(),
             ),
           PopupMenuButton<String>(
             tooltip: 'خيارات المحادثة',

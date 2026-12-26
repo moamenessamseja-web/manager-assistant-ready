@@ -226,12 +226,12 @@ class _SendButton extends StatelessWidget {
 }
 
 /// Pulsing mic indicator in app bar
-class _PulsingMic extends StatefulWidget {
+class ChatPulsingMic extends StatefulWidget {
   @override
-  State<_PulsingMic> createState() => _PulsingMicState();
+  State<ChatPulsingMic> createState() => _PulsingMicState();
 }
 
-class _PulsingMicState extends State<_PulsingMic>
+class _PulsingMicState extends State<ChatPulsingMic>
     with SingleTickerProviderStateMixin {
   late AnimationController _c;
   late Animation<double> _a;
